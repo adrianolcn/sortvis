@@ -38,6 +38,12 @@
 
 <div align="center">
 
+<a href="docs/demo/sortvis-demo.mp4"><img src="docs/demo/sortvis-hero.gif" width="100%" alt="Corrida entre Quick Sort e Ordenação Bolha com os mesmos dados" /></a>
+
+<p><em>🏁 Modo corrida: Quick Sort contra Ordenação Bolha, com os mesmos dados. Clique para ver o vídeo.</em></p>
+
+<br/>
+
 <img src="docs/screenshots/sortvis-preview-en.png" width="100%" />
 
 <p><em>🇺🇸 English interface</em></p>
