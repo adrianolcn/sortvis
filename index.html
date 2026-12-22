@@ -843,10 +843,26 @@
       min-width: 0;
     }
 
+    /* Fixed so that the chart and its controls are on screen together. */
     .button-row {
-      width: 100%;
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 20;
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      border-top: 1px solid rgba(57, 255, 20, 0.3);
+      background: rgba(1, 7, 1, 0.96);
+    }
+
+    .button-row .btn {
+      min-height: 44px;
+      padding-inline: 4px;
+    }
+
+    #app {
+      padding-bottom: calc(124px + env(safe-area-inset-bottom));
     }
 
     .btn {
@@ -856,7 +872,8 @@
 
   @media (max-width: 540px) {
     #app {
-      padding: 8px;
+      padding-inline: 8px;
+      padding-top: 8px;
     }
 
     .screen {
@@ -932,10 +949,6 @@
     }
 
     #screen-footer {
-      grid-template-columns: 1fr;
-    }
-
-    .button-row {
       grid-template-columns: 1fr;
     }
 
