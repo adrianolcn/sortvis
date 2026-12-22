@@ -108,7 +108,6 @@
   .screen {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 344px;
-    grid-template-rows: minmax(300px, calc(100vh - 340px)) auto;
     grid-template-areas:
       "canvas info"
       "footer footer";
@@ -120,6 +119,7 @@
   #canvas-wrap {
     position: relative;
     grid-area: canvas;
+    min-height: max(300px, calc(100vh - 340px));
     background: #071013;
   }
 
@@ -189,7 +189,6 @@
     flex-direction: column;
     gap: 12px;
     padding: 14px 22px;
-    overflow: auto;
   }
 
   .algo-name {
@@ -472,7 +471,10 @@
   @media (max-width: 1120px) {
     .screen {
       grid-template-columns: minmax(0, 1fr) 280px;
-      grid-template-rows: minmax(440px, 56vh) auto;
+    }
+
+    #canvas-wrap {
+      min-height: max(440px, 56vh);
     }
 
     .button-row {
@@ -500,7 +502,7 @@
     }
 
     #canvas-wrap {
-      height: clamp(180px, 34vh, 260px);
+      min-height: clamp(180px, 34vh, 260px);
     }
 
     #info-panel {
