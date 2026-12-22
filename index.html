@@ -2774,10 +2774,8 @@ async function beginSort({ startPaused = false, stepBudget = 0 } = {}) {
   paused = startPaused;
   stopFlag = false;
   manualStepRequests = stepBudget;
-  highlight = new Set();
-  swapSet = new Set();
-  pivotIdx = -1;
-  activeRange = null;
+  resetCounters();
+  resetClock();
 
   lockControls(true);
   setRunState(startPaused ? 'paused' : 'running');
