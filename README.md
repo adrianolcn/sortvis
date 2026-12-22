@@ -77,6 +77,7 @@ Mais do que animação, ele expõe:
 
 - 🟢 Gráfico em destaque, colorido pelo valor de cada barra
 - 🧮 13 algoritmos
+- 🏁 Modo corrida: dois algoritmos lado a lado, com os mesmos dados
 - ⏭️ Execução passo a passo
 - 📊 Telemetria completa
 - 🌐 i18n integrado

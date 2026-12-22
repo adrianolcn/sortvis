@@ -250,6 +250,78 @@
     text-align: right;
   }
 
+  body:not(.is-race) .race-only,
+  .is-race .solo-only {
+    display: none;
+  }
+
+  .race-heads {
+    position: absolute;
+    inset: 50px 0 auto;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .race-head {
+    padding: 0 16px;
+  }
+
+  .race-head strong {
+    display: block;
+    font: 600 1.15rem/1.2 var(--pixel);
+  }
+
+  .race-head span {
+    color: var(--muted);
+    font: 400 0.84rem var(--mono);
+  }
+
+  .race-head.is-winner span {
+    color: var(--lime);
+  }
+
+  .race-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  .race-table th,
+  .race-table td {
+    padding: 2px 0 2px 10px;
+    border-top: 1px solid var(--line);
+    font-weight: 400;
+    text-align: right;
+  }
+
+  .race-table thead th,
+  .race-table thead td {
+    border-top: 0;
+    font-weight: 500;
+    vertical-align: bottom;
+  }
+
+  .race-table tbody th {
+    padding-left: 0;
+    color: var(--muted);
+    text-align: left;
+  }
+
+  .race-table td {
+    font: 500 0.84rem var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .race-table .is-best {
+    color: var(--lime);
+  }
+
+  #race-result {
+    min-height: 1.5em;
+    font-size: 1.05rem;
+  }
+
   .legend {
     display: grid;
     gap: 2px;
@@ -379,7 +451,6 @@
   .button-row {
     display: flex;
     gap: 8px;
-    margin-left: auto;
   }
 
   .btn {
@@ -476,10 +547,6 @@
     #canvas-wrap {
       min-height: max(440px, 56vh);
     }
-
-    .button-row {
-      margin-left: 0;
-    }
   }
 
   @media (max-width: 760px) {
@@ -538,6 +605,43 @@
       min-width: 0;
     }
 
+    .ctrl-order {
+      grid-column: 1 / -1;
+    }
+
+    .is-race .screen {
+      grid-template-rows: auto;
+      grid-template-areas:
+        "canvas"
+        "footer"
+        "info";
+    }
+
+    .is-race #screen-footer {
+      min-height: 104px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .is-race #canvas-wrap {
+      min-height: clamp(320px, 48vh, 420px);
+    }
+
+    .race-heads {
+      inset: 46px 0 0;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+
+    .race-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .race-head strong {
+      font-size: 1rem;
+    }
+
     .details-body {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -586,15 +690,27 @@
         <span class="state-chip" id="run-state">IDLE</span>
         <strong id="progress-label">0%</strong>
       </div>
+      <div class="race-heads race-only">
+        <div class="race-head"><strong id="race-name-0"></strong><span id="race-steps-0"></span></div>
+        <div class="race-head"><strong id="race-name-1"></strong><span id="race-steps-1"></span></div>
+      </div>
     </div>
 
     <div id="info-panel">
-      <div>
+      <div class="race-only">
+        <h2 class="algo-name" id="race-title">RACE</h2>
+      </div>
+      <p class="desc race-only" id="race-rules"></p>
+      <table class="race-table race-only">
+        <thead><tr><td></td><th scope="col" id="race-col-0"></th><th scope="col" id="race-col-1"></th></tr></thead>
+        <tbody id="race-rows"></tbody>
+      </table>
+      <div class="solo-only">
         <h2 class="algo-name" id="info-name">BUBBLE SORT</h2>
         <p class="algo-family" id="info-family">Exchange</p>
       </div>
-      <p class="desc" id="info-desc"></p>
-      <div class="meta-grid">
+      <p class="desc solo-only" id="info-desc"></p>
+      <div class="meta-grid solo-only">
             <div class="meta-item"><span id="info-time-label">Time</span><strong id="info-time">O(n^2)</strong></div>
             <div class="meta-item"><span id="info-best-label">Best Case</span><strong id="info-best">O(n)</strong></div>
             <div class="meta-item"><span id="info-space-label">Space</span><strong id="info-space">O(1)</strong></div>
@@ -611,14 +727,15 @@
     </div>
 
     <div id="screen-footer">
-      <div class="metrics">
+      <p class="race-only" id="race-result" aria-live="polite"></p>
+      <div class="metrics solo-only">
           <div class="metric"><span id="cmp-label">Comparisons</span><strong id="cmp-count">0</strong></div>
           <div class="metric"><span id="swp-label">Swaps</span><strong id="swp-count">0</strong></div>
           <div class="metric"><span id="read-label">Reads</span><strong id="read-count">0</strong></div>
           <div class="metric"><span id="write-label">Writes</span><strong id="write-count">0</strong></div>
           <div class="metric"><span id="time-label">Time</span><strong id="time-display">0.000s</strong></div>
       </div>
-      <p class="now"><strong id="phase-label">DATASET READY</strong><br /><span id="action-label">SYSTEM BOOT COMPLETE</span></p>
+      <p class="now solo-only"><strong id="phase-label">DATASET READY</strong><br /><span id="action-label">SYSTEM BOOT COMPLETE</span></p>
     </div>
   </main>
 
@@ -643,6 +760,10 @@
         </select>
       </div>
       <div class="ctrl-group">
+        <span class="ctrl-label" id="ctrl-rival-label">Race against</span>
+        <select id="rival-select" aria-labelledby="ctrl-rival-label"></select>
+      </div>
+      <div class="ctrl-group ctrl-order">
         <span class="ctrl-label" id="ctrl-dataset-label">Dataset</span>
         <select id="order-select" aria-label="Select initial ordering">
           <option value="random">Random</option>
@@ -677,7 +798,7 @@
     <details class="details">
       <summary id="system-monitor-title">System Monitor</summary>
       <div class="details-body">
-        <div class="hud-grid">
+        <div class="hud-grid solo-only">
             <div class="hud-item"><span id="hud-sorted-label">Sorted Slots</span><strong id="hud-sorted">0 / 60</strong></div>
             <div class="hud-item"><span id="hud-pivot-label">Pivot / Focus</span><strong id="hud-pivot">none</strong></div>
             <div class="hud-item"><span id="hud-highlight-label">Highlighted</span><strong id="hud-highlight">none</strong></div>
@@ -707,6 +828,7 @@ const ctx = canvas.getContext('2d');
 
 const refs = {
   algoSelect: document.getElementById('algo-select'),
+  rivalSelect: document.getElementById('rival-select'),
   orderSelect: document.getElementById('order-select'),
   langButtons: document.querySelectorAll('.lang-btn'),
   sizeRange: document.getElementById('size-range'),
@@ -742,7 +864,15 @@ const refs = {
   hudRange: document.getElementById('hud-range'),
   logList: document.getElementById('log-list'),
   canvasWrap: document.getElementById('canvas-wrap'),
+  raceNames: [0, 1].map((lane) => document.getElementById(`race-name-${lane}`)),
+  raceSteps: [0, 1].map((lane) => document.getElementById(`race-steps-${lane}`)),
+  raceColumns: [0, 1].map((lane) => document.getElementById(`race-col-${lane}`)),
+  raceRows: document.getElementById('race-rows'),
+  raceResult: document.getElementById('race-result'),
   staticText: {
+    ctrlRivalLabel: document.getElementById('ctrl-rival-label'),
+    raceTitle: document.getElementById('race-title'),
+    raceRules: document.getElementById('race-rules'),
     tagline: document.getElementById('tagline'),
     cmpLabel: document.getElementById('cmp-label'),
     swpLabel: document.getElementById('swp-label'),
@@ -809,6 +939,9 @@ const I18N = {
     states: { idle: 'IDLE', running: 'RUNNING', paused: 'PAUSED', halted: 'HALTED', completed: 'COMPLETE' },
     static: {
       tagline: 'Watch 13 sorting algorithms, one step at a time',
+      ctrlRivalLabel: 'Race against',
+      raceTitle: 'RACE',
+      raceRules: 'Same data, one step each per turn. A step is a comparison, swap, read or write.',
       cmpLabel: 'Comparisons',
       swpLabel: 'Swaps',
       readLabel: 'Reads',
@@ -842,6 +975,17 @@ const I18N = {
       footerNotePrimary: 'Expanded algorithm pack for portfolio-ready demos',
       footerNoteSecondary: 'Single-file app • zero build step • GitHub Pages friendly',
     },
+    race: {
+      nobody: 'Nobody',
+      steps: 'Steps',
+      complexity: 'Average case',
+      count: (n) => `${n} ${n === '1' ? 'step' : 'steps'}`,
+      winner: (n) => `Winner, ${n} steps`,
+      ready: 'Who gets there in fewer steps?',
+      leading: (first, steps, last, missing) => `${first} finished first, in ${steps} steps. ${last} still needs ${missing}.`,
+      won: (first, steps, last, total, ratio) => `${first} won in ${steps} steps. ${last} took ${total}${ratio ? ` (${ratio} times as many)` : ''}.`,
+      tie: (steps) => `It is a tie: both took ${steps} steps.`,
+    },
     buttons: { start: 'Start', running: 'Running', resume: 'Resume', pause: 'Pause', step: 'Step', halt: 'Halt', reset: 'Reset', replay: 'Same Data' },
     common: { yes: 'YES', no: 'NO', none: 'none', fullArray: 'full array' },
     orders: {
@@ -857,6 +1001,9 @@ const I18N = {
     states: { idle: 'PARADO', running: 'RODANDO', paused: 'PAUSADO', halted: 'INTERROMPIDO', completed: 'CONCLUÍDO' },
     static: {
       tagline: 'Veja 13 algoritmos de ordenação, um passo de cada vez',
+      ctrlRivalLabel: 'Competir com',
+      raceTitle: 'CORRIDA',
+      raceRules: 'Mesmos dados, um passo de cada por vez. Um passo é uma comparação, troca, leitura ou escrita.',
       cmpLabel: 'Comparações',
       swpLabel: 'Trocas',
       readLabel: 'Leituras',
@@ -889,6 +1036,17 @@ const I18N = {
       ctrlDatasetLabel: 'Conjunto',
       footerNotePrimary: 'Pacote ampliado de algoritmos para demos de portfólio',
       footerNoteSecondary: 'App de arquivo único • sem build • pronto para GitHub Pages',
+    },
+    race: {
+      nobody: 'Ninguém',
+      steps: 'Passos',
+      complexity: 'Caso médio',
+      count: (n) => `${n} ${n === '1' ? 'passo' : 'passos'}`,
+      winner: (n) => `Venceu, ${n} passos`,
+      ready: 'Quem chega ao fim com menos passos?',
+      leading: (first, steps, last, missing) => `${first} terminou primeiro, com ${steps} passos. ${last} ainda precisa de ${missing}.`,
+      won: (first, steps, last, total, ratio) => `${first} venceu com ${steps} passos. ${last} precisou de ${total}${ratio ? ` (${ratio} vezes esse total)` : ''}.`,
+      tie: (steps) => `Empate: os dois precisaram de ${steps} passos.`,
     },
     buttons: { start: 'Iniciar', running: 'Rodando', resume: 'Continuar', pause: 'Pausar', step: 'Passo', halt: 'Parar', reset: 'Resetar', replay: 'Mesmos Dados' },
     common: { yes: 'SIM', no: 'NÃO', none: 'nenhum', fullArray: 'vetor inteiro' },
@@ -1180,6 +1338,9 @@ let clockStartedAt = 0;
 let clockTimer = null;
 let flowResolver = null;
 let logs = [];
+let recorder = null;
+let lanes = null;
+let lastAlgo = refs.algoSelect.value;
 let dpr = Math.max(1, window.devicePixelRatio || 1);
 
 function pad2(value) {
@@ -1330,6 +1491,9 @@ function updateStaticText() {
   refs.algoSelect.querySelectorAll('option').forEach((option) => {
     option.textContent = getLocalizedAlgoInfo(option.value).label;
   });
+  refs.rivalSelect.querySelectorAll('option').forEach((option) => {
+    option.textContent = option.value ? getLocalizedAlgoInfo(option.value).label : t('race.nobody');
+  });
 
   refs.langButtons.forEach((button) => {
     button.classList.toggle('is-active', button.dataset.locale === currentLocale);
@@ -1353,6 +1517,7 @@ function setLocale(locale) {
 }
 
 function pushLog(message) {
+  if (recorder) return;
   const stamp = new Date().toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
@@ -1420,6 +1585,7 @@ function rangeText() {
 function currentProgress() {
   if (!arr.length) return 0;
   if (runState === 'completed') return 100;
+  if (isRace()) return lanes ? Math.floor(Math.min(...lanes.map((lane) => lane.step / lane.frames.length)) * 100) : 0;
   return Math.round((sortedSet.size / arr.length) * 100);
 }
 
@@ -1442,6 +1608,7 @@ function updateHUD() {
   refs.hudPivot.textContent = pivotIdx >= 0 ? `${currentLocale === 'pt' ? 'índice' : 'index'} ${pivotIdx}` : t('common.none');
   refs.hudHighlight.textContent = highlightText(new Set([...highlight, ...swapSet]));
   refs.hudRange.textContent = rangeText();
+  if (isRace()) updateRaceHUD();
 }
 
 function updateAlgoInfo() {
@@ -1473,6 +1640,7 @@ function updateButtons() {
 
 function lockControls(locked) {
   refs.algoSelect.disabled = locked;
+  refs.rivalSelect.disabled = locked;
   refs.orderSelect.disabled = locked;
   refs.sizeRange.disabled = locked;
 }
@@ -1487,6 +1655,7 @@ function resetCounters() {
   sortedSet = new Set();
   pivotIdx = -1;
   activeRange = null;
+  lanes = null;
 }
 
 function shuffleArray(source) {
@@ -1580,36 +1749,54 @@ function draw() {
 
   if (!arr.length) return;
 
-  const side = 16;
-  const top = 56;
-  const base = height - 18;
-  const maxValue = Math.max(...arr);
-  const step = (width - side * 2) / arr.length;
-  const barWidth = Math.max(1, step - Math.min(4, step * 0.22));
-  const radius = Math.min(4, barWidth / 3);
-
-  if (activeRange && (activeRange.start > 0 || activeRange.end < arr.length - 1)) {
-    ctx.fillStyle = C.range;
-    ctx.fillRect(side + activeRange.start * step, top - 12, (activeRange.end - activeRange.start + 1) * step, base - top + 12);
+  if (!isRace()) {
+    drawBars({ arr, highlight, swapSet, sortedSet, pivotIdx, activeRange }, 0, width, 56, height - 18);
+    return;
   }
 
-  for (let i = 0; i < arr.length; i += 1) {
-    const x = side + i * step;
-    const ratio = arr[i] / maxValue;
+  const views = lanes ?? [idleView(), idleView()];
+  const stacked = width < 620;
+  views.forEach((view, index) => {
+    if (stacked) {
+      const laneHeight = (height - 46) / 2;
+      const laneTop = 46 + laneHeight * index;
+      drawBars(view, 0, width, laneTop + 40, laneTop + laneHeight - 14);
+    } else {
+      drawBars(view, (width / 2) * index, width / 2, 114, height - 18);
+    }
+  });
+}
+
+function drawBars(view, left, width, top, base) {
+  const side = 16;
+  const maxValue = Math.max(...view.arr);
+  const step = (width - side * 2) / view.arr.length;
+  const barWidth = Math.max(1, step - Math.min(4, step * 0.22));
+  const radius = Math.min(4, barWidth / 3);
+  const range = view.activeRange;
+
+  if (range && (range.start > 0 || range.end < view.arr.length - 1)) {
+    ctx.fillStyle = C.range;
+    ctx.fillRect(left + side + range.start * step, top - 12, (range.end - range.start + 1) * step, base - top + 12);
+  }
+
+  for (let i = 0; i < view.arr.length; i += 1) {
+    const x = left + side + i * step;
+    const ratio = view.arr[i] / maxValue;
     const barHeight = Math.max(3, ratio * (base - top));
     const y = base - barHeight;
 
     let color = valueColor(ratio);
-    if (i === pivotIdx) color = C.pivot;
-    if (highlight.has(i)) color = C.compare;
-    if (swapSet.has(i)) color = C.swap;
+    if (i === view.pivotIdx) color = C.pivot;
+    if (view.highlight.has(i)) color = C.compare;
+    if (view.swapSet.has(i)) color = C.swap;
 
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.roundRect(x, y, barWidth, barHeight, [radius, radius, 0, 0]);
     ctx.fill();
 
-    if (sortedSet.has(i)) {
+    if (view.sortedSet.has(i)) {
       ctx.fillStyle = C.sorted;
       ctx.fillRect(x, base + 5, barWidth, 4);
     }
@@ -1618,7 +1805,7 @@ function draw() {
       ctx.fillStyle = C.text;
       ctx.font = '500 12px "IBM Plex Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(String(arr[i]), x + barWidth / 2, y - 7);
+      ctx.fillText(String(view.arr[i]), x + barWidth / 2, y - 7);
     }
   }
 }
@@ -1635,6 +1822,7 @@ function sleep(ms) {
 }
 
 async function waitForFlowControl() {
+  if (recorder) return;
   if (stopFlag) throw STOP_SIGNAL;
 
   if (!paused) {
@@ -1659,6 +1847,10 @@ async function waitForFlowControl() {
 }
 
 async function renderStep(multiplier = 1) {
+  if (recorder) {
+    recordFrame();
+    return;
+  }
   draw();
   updateHUD();
   await sleep(getDelay(multiplier));
@@ -2208,6 +2400,191 @@ const ALGOS = {
   radix: radixSort,
 };
 
+function isRace() {
+  return refs.rivalSelect.value !== '';
+}
+
+function raceKeys() {
+  return [refs.algoSelect.value, refs.rivalSelect.value];
+}
+
+function runName(field) {
+  const keys = isRace() ? raceKeys() : [refs.algoSelect.value];
+  return keys.map((key) => getLocalizedAlgoInfo(key)[field]).join(' VS ');
+}
+
+function idleView() {
+  return {
+    arr: [...arr],
+    highlight: new Set(),
+    swapSet: new Set(),
+    sortedSet: new Set(),
+    pivotIdx: -1,
+    activeRange: null,
+    step: 0,
+    comparisons: 0,
+    swaps: 0,
+    reads: 0,
+    writes: 0,
+  };
+}
+
+// The algorithms share one set of globals, so two of them cannot run at once.
+// A race records each one on the same data and then plays both recordings.
+function recordFrame() {
+  const frame = {
+    changes: [...swapSet].map((index) => [index, arr[index]]),
+    highlight,
+    swapSet,
+    pivotIdx,
+    activeRange,
+    comparisons,
+    swaps,
+    reads,
+    writes,
+  };
+  if (sortedSet !== recorder.sortedSet || sortedSet.size !== recorder.sortedSize) {
+    recorder.sortedSet = sortedSet;
+    recorder.sortedSize = sortedSet.size;
+    frame.sortedSet = new Set(sortedSet);
+  }
+  recorder.frames.push(frame);
+}
+
+async function recordLane(key) {
+  arr = [...initialArr];
+  resetCounters();
+  const lane = { ...idleView(), key, frames: [] };
+  recorder = { frames: lane.frames, sortedSet: null, sortedSize: -1 };
+  try {
+    await ALGOS[key]();
+  } finally {
+    recorder = null;
+  }
+  return lane;
+}
+
+function advanceLane(lane) {
+  if (lane.step >= lane.frames.length) return;
+  const { changes, ...frame } = lane.frames[lane.step];
+  changes.forEach(([index, value]) => {
+    lane.arr[index] = value;
+  });
+  Object.assign(lane, frame);
+  lane.step += 1;
+  if (lane.step === lane.frames.length) {
+    clearLaneMarks(lane);
+    lane.sortedSet = new Set(lane.arr.keys());
+  }
+}
+
+function clearLaneMarks(lane) {
+  lane.highlight = new Set();
+  lane.swapSet = new Set();
+  lane.pivotIdx = -1;
+  lane.activeRange = null;
+}
+
+async function runRace() {
+  const recorded = [];
+  for (const key of raceKeys()) recorded.push(await recordLane(key));
+  arr = [...initialArr];
+  resetCounters();
+  lanes = recorded;
+
+  while (lanes.some((lane) => lane.step < lane.frames.length)) {
+    await waitForFlowControl();
+    lanes.forEach(advanceLane);
+    await renderStep();
+  }
+}
+
+function raceSentence() {
+  const text = I18N[currentLocale].race;
+  if (!lanes) return text.ready;
+  const [first, last] = [...lanes].sort((a, b) => a.frames.length - b.frames.length);
+  if (first.step < first.frames.length) return text.ready;
+
+  const label = (lane) => getLocalizedAlgoInfo(lane.key).label;
+  const steps = first.frames.length;
+  const total = last.frames.length;
+  if (last.step < total) {
+    return text.leading(label(first), formatNumber(steps), label(last), formatNumber(total - last.step));
+  }
+  if (steps === total) return text.tie(formatNumber(steps));
+  const ratio = Math.round((total / steps) * 10) / 10;
+  return text.won(label(first), formatNumber(steps), label(last), formatNumber(total), ratio > 1 ? formatNumber(ratio) : '');
+}
+
+function formatNumber(value) {
+  return value.toLocaleString(currentLocale === 'pt' ? 'pt-BR' : 'en-US');
+}
+
+function updateRaceHUD() {
+  const text = I18N[currentLocale].race;
+  const labels = I18N[currentLocale].static;
+  const views = lanes ?? [idleView(), idleView()];
+  const infos = raceKeys().map(getLocalizedAlgoInfo);
+  const finished = (view) => lanes !== null && view.step === view.frames.length;
+  const fewest = lanes ? Math.min(...lanes.map((lane) => lane.frames.length)) : 0;
+  const isTie = lanes !== null && lanes[0].frames.length === lanes[1].frames.length;
+
+  views.forEach((view, index) => {
+    const won = finished(view) && view.step === fewest && !isTie;
+    const steps = formatNumber(view.step);
+    refs.raceNames[index].textContent = infos[index].name;
+    refs.raceColumns[index].textContent = infos[index].label;
+    refs.raceSteps[index].textContent = won ? text.winner(steps) : text.count(steps);
+    refs.raceSteps[index].parentElement.classList.toggle('is-winner', won);
+  });
+
+  const rows = [
+    [text.steps, 'step'],
+    [labels.cmpLabel, 'comparisons'],
+    [labels.swpLabel, 'swaps'],
+    [labels.readLabel, 'reads'],
+    [labels.writeLabel, 'writes'],
+  ];
+  const done = views.every(finished);
+  refs.raceRows.replaceChildren(...rows.map(([label, field]) => {
+    const values = views.map((view) => view[field]);
+    const best = done && values[0] !== values[1] ? Math.min(...values) : null;
+    return raceRow(label, values.map((value) => [formatNumber(value), value === best]));
+  }), raceRow(text.complexity, infos.map((info) => [info.time.replace(' avg', ''), false])));
+
+  const sentence = raceSentence();
+  // The countdown changes on every step, so only the outcome is announced.
+  refs.raceResult.setAttribute('aria-live', lanes && !done ? 'off' : 'polite');
+  if (refs.raceResult.textContent !== sentence) refs.raceResult.textContent = sentence;
+}
+
+function raceRow(label, cells) {
+  const row = document.createElement('tr');
+  const head = document.createElement('th');
+  head.scope = 'row';
+  head.textContent = label;
+  row.append(head, ...cells.map(([value, isBest]) => {
+    const cell = document.createElement('td');
+    cell.textContent = value;
+    cell.classList.toggle('is-best', isBest);
+    return cell;
+  }));
+  return row;
+}
+
+// Any change of contestants starts over from the same data.
+function updateContestants() {
+  document.body.classList.toggle('is-race', isRace());
+  markRivalOptions();
+  loadInitialArray();
+}
+
+function markRivalOptions() {
+  refs.rivalSelect.querySelectorAll('option').forEach((option) => {
+    option.disabled = option.value === refs.algoSelect.value;
+  });
+}
+
 async function beginSort({ startPaused = false, stepBudget = 0 } = {}) {
   if (running) return;
 
@@ -2217,12 +2594,13 @@ async function beginSort({ startPaused = false, stepBudget = 0 } = {}) {
   manualStepRequests = stepBudget;
   resetCounters();
   resetClock();
+  if (isRace()) arr = [...initialArr];
 
   lockControls(true);
   setRunState(startPaused ? 'paused' : 'running');
   phaseMessage = localizePhrase(startPaused ? 'STEP MODE ARMED' : 'EXECUTING SORT');
-  actionMessage = localizePhrase(`ENGAGING ${getLocalizedAlgoInfo(refs.algoSelect.value).name}`);
-  pushLog(`${getLocalizedAlgoInfo(refs.algoSelect.value).label} engaged`);
+  actionMessage = localizePhrase(`ENGAGING ${runName('name')}`);
+  pushLog(`${runName('label')} engaged`);
 
   if (!startPaused) startClock();
   updateButtons();
@@ -2230,21 +2608,22 @@ async function beginSort({ startPaused = false, stepBudget = 0 } = {}) {
   draw();
 
   try {
-    await ALGOS[refs.algoSelect.value]();
+    await (isRace() ? runRace() : ALGOS[refs.algoSelect.value]());
     highlight = new Set();
     swapSet = new Set();
     pivotIdx = -1;
     setRunState('completed');
     phaseMessage = localizePhrase('SORT COMPLETE');
     actionMessage = currentLocale === 'pt'
-      ? `${getLocalizedAlgoInfo(refs.algoSelect.value).name} FINALIZADO`
-      : `${getLocalizedAlgoInfo(refs.algoSelect.value).name} FINISHED`;
-    pushLog(`${getLocalizedAlgoInfo(refs.algoSelect.value).label} completed`);
+      ? `${runName('name')} FINALIZADO`
+      : `${runName('name')} FINISHED`;
+    pushLog(`${runName('label')} completed`);
   } catch (error) {
     if (error !== STOP_SIGNAL) throw error;
     highlight = new Set();
     swapSet = new Set();
     pivotIdx = -1;
+    lanes?.forEach(clearLaneMarks);
     setRunState('halted');
     phaseMessage = localizePhrase('EXECUTION HALTED');
     actionMessage = localizePhrase('RUN ABORTED BY USER');
@@ -2267,7 +2646,7 @@ function runOrResume() {
     paused = false;
     setRunState('running');
     phaseMessage = localizePhrase('RESUMING');
-    actionMessage = localizePhrase(`RESUME ${getLocalizedAlgoInfo(refs.algoSelect.value).name}`);
+    actionMessage = localizePhrase(`RESUME ${runName('name')}`);
     pushLog('Execution resumed');
     startClock();
     releaseFlow();
@@ -2349,7 +2728,12 @@ refs.langButtons.forEach((button) => {
 });
 
 refs.algoSelect.addEventListener('change', () => {
+  // Picking the current rival swaps the two contestants.
+  if (refs.algoSelect.value === refs.rivalSelect.value) refs.rivalSelect.value = lastAlgo;
+  lastAlgo = refs.algoSelect.value;
   updateAlgoInfo();
+  if (isRace()) updateContestants();
+  else markRivalOptions();
   if (!running) {
     phaseMessage = localizePhrase('ALGORITHM UPDATED');
     actionMessage = localizePhrase(`READY FOR ${getLocalizedAlgoInfo(refs.algoSelect.value).name}`);
@@ -2358,6 +2742,8 @@ refs.algoSelect.addEventListener('change', () => {
     draw();
   }
 });
+
+refs.rivalSelect.addEventListener('change', updateContestants);
 
 refs.orderSelect.addEventListener('change', () => {
   if (!running) {
@@ -2411,6 +2797,9 @@ window.addEventListener('keydown', (event) => {
   }
 });
 
+refs.rivalSelect.add(new Option('', ''));
+Object.keys(ALGO_INFO).forEach((key) => refs.rivalSelect.add(new Option('', key)));
+markRivalOptions();
 pushLog('System boot complete');
 pushLog('Expanded algorithm pack loaded');
 updateStaticText();
