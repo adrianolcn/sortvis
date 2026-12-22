@@ -28,6 +28,8 @@
 ![Portfolio](https://img.shields.io/badge/portfolio-ready-FFB700?style=flat-square)
 ![i18n](https://img.shields.io/badge/i18n-EN%20%7C%20PT--BR-FF5CF0?style=flat-square)
 
+### [▶ Abrir a demo ao vivo](https://adrianolcn.github.io/sortvis/)
+
 </div>
 
 ---

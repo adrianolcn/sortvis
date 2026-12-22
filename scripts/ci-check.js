@@ -65,8 +65,8 @@ for (const key of uniqueOptions) {
   }
 }
 
-expectIncludes(readme, '## Overview', 'README overview section');
-expectIncludes(readme, '## Launch', 'README launch section');
-expectIncludes(readme, '## GitHub Pages', 'README GitHub Pages section');
+expectIncludes(readme, '## 🧠 Sobre o projeto', 'README overview section');
+expectIncludes(readme, '## 🚀 Executar', 'README launch section');
+expectIncludes(readme, 'https://adrianolcn.github.io/sortvis/', 'README GitHub Pages link');
 
 console.log('CI check passed');
