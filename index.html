@@ -1124,6 +1124,7 @@
             <div><code>S</code> <span id="hint-step">single-step</span></div>
             <div><code>H</code> <span id="hint-halt">halt current sort</span></div>
             <div><code>R</code> <span id="hint-reset">reset dataset</span></div>
+            <div><code>D</code> <span id="hint-replay">restore same data</span></div>
           </div>
         </div>
       </section>
@@ -1177,6 +1178,7 @@
 
       <div class="button-row">
         <button class="btn" id="btn-reset" type="button">Reset</button>
+        <button class="btn" id="btn-replay" type="button">Same Data</button>
         <button class="btn warning" id="btn-step" type="button">Step</button>
         <button class="btn" id="btn-pause" type="button" disabled>Pause</button>
         <button class="btn primary" id="btn-run" type="button">Start</button>
@@ -1209,6 +1211,7 @@ const refs = {
   stepBtn: document.getElementById('btn-step'),
   haltBtn: document.getElementById('btn-halt'),
   resetBtn: document.getElementById('btn-reset'),
+  replayBtn: document.getElementById('btn-replay'),
   runState: document.getElementById('run-state'),
   datasetLabel: document.getElementById('dataset-label'),
   progressLabel: document.getElementById('progress-label'),
@@ -1278,6 +1281,7 @@ const refs = {
     hintStep: document.getElementById('hint-step'),
     hintHalt: document.getElementById('hint-halt'),
     hintReset: document.getElementById('hint-reset'),
+    hintReplay: document.getElementById('hint-replay'),
     ctrlAlgoLabel: document.getElementById('ctrl-algo-label'),
     ctrlElementsLabel: document.getElementById('ctrl-elements-label'),
     ctrlSpeedLabel: document.getElementById('ctrl-speed-label'),
@@ -1346,6 +1350,7 @@ const I18N = {
       hintStep: 'single-step',
       hintHalt: 'halt current sort',
       hintReset: 'reset dataset',
+      hintReplay: 'restore same data',
       ctrlAlgoLabel: 'Algorithm',
       ctrlElementsLabel: 'Elements',
       ctrlSpeedLabel: 'Speed',
@@ -1353,7 +1358,7 @@ const I18N = {
       footerNotePrimary: 'Expanded algorithm pack for portfolio-ready demos',
       footerNoteSecondary: 'Single-file app • zero build step • GitHub Pages friendly',
     },
-    buttons: { start: 'Start', running: 'Running', resume: 'Resume', pause: 'Pause', step: 'Step', halt: 'Halt', reset: 'Reset' },
+    buttons: { start: 'Start', running: 'Running', resume: 'Resume', pause: 'Pause', step: 'Step', halt: 'Halt', reset: 'Reset', replay: 'Same Data' },
     common: { yes: 'YES', no: 'NO', none: 'none', fullArray: 'full array', bars: 'bars' },
     orders: {
       random: 'Random',
@@ -1404,6 +1409,7 @@ const I18N = {
       hintStep: 'avanco unico',
       hintHalt: 'interromper execucao',
       hintReset: 'resetar conjunto',
+      hintReplay: 'restaurar mesmos dados',
       ctrlAlgoLabel: 'Algoritmo',
       ctrlElementsLabel: 'Elementos',
       ctrlSpeedLabel: 'Velocidade',
@@ -1411,7 +1417,7 @@ const I18N = {
       footerNotePrimary: 'Pacote ampliado de algoritmos para demos de portfolio',
       footerNoteSecondary: 'App de arquivo unico • sem build • pronto para GitHub Pages',
     },
-    buttons: { start: 'Iniciar', running: 'Rodando', resume: 'Continuar', pause: 'Pausar', step: 'Passo', halt: 'Parar', reset: 'Resetar' },
+    buttons: { start: 'Iniciar', running: 'Rodando', resume: 'Continuar', pause: 'Pausar', step: 'Passo', halt: 'Parar', reset: 'Resetar', replay: 'Mesmos Dados' },
     common: { yes: 'SIM', no: 'NAO', none: 'nenhum', fullArray: 'vetor inteiro', bars: 'barras' },
     orders: {
       random: 'Aleatorio',
@@ -1678,6 +1684,7 @@ const ALGO_LOCALIZATION = {
 };
 
 let arr = [];
+let initialArr = [];
 let N = 60;
 let comparisons = 0;
 let swaps = 0;
@@ -1821,6 +1828,7 @@ function localizeLogMessage(message) {
     'Single-step mode started': 'Modo passo iniciado',
     'Single-step advance': 'Avanco unico',
     'Reset completed': 'Reset concluido',
+    'Same dataset restored': 'Mesmo conjunto restaurado',
   }[message];
 
   if (exact) return exact;
@@ -1989,11 +1997,13 @@ function updateButtons() {
   refs.stepBtn.textContent = t('buttons.step');
   refs.haltBtn.textContent = t('buttons.halt');
   refs.resetBtn.textContent = t('buttons.reset');
+  refs.replayBtn.textContent = t('buttons.replay');
   refs.runBtn.disabled = running && !paused;
   refs.pauseBtn.disabled = !running || paused;
   refs.stepBtn.disabled = running && !paused;
   refs.haltBtn.disabled = !running;
   refs.resetBtn.disabled = running;
+  refs.replayBtn.disabled = running;
 }
 
 function lockControls(locked) {
@@ -2060,15 +2070,20 @@ function buildDataset(order) {
 }
 
 function generateArray({ announce = true } = {}) {
-  arr = buildDataset(refs.orderSelect.value);
+  initialArr = buildDataset(refs.orderSelect.value);
+  if (announce) {
+    pushLog(`Dataset regenerated :: ${refs.orderSelect.selectedOptions[0].textContent}`);
+  }
+  loadInitialArray();
+}
+
+function loadInitialArray() {
+  arr = [...initialArr];
   resetCounters();
   resetClock();
   setRunState('idle');
   phaseMessage = localizePhrase('DATASET READY');
   actionMessage = localizePhrase(`READY FOR ${getLocalizedAlgoInfo(refs.algoSelect.value).name}`);
-  if (announce) {
-    pushLog(`Dataset regenerated :: ${refs.orderSelect.selectedOptions[0].textContent}`);
-  }
   updateHUD();
   updateButtons();
   draw();
@@ -2889,11 +2904,20 @@ function resetSort() {
   pushLog('Reset completed');
 }
 
+// Brings back the array as it was before sorting, so that different algorithms
+// can be compared on identical data.
+function replayDataset() {
+  if (running) return;
+  loadInitialArray();
+  pushLog('Same dataset restored');
+}
+
 refs.runBtn.addEventListener('click', runOrResume);
 refs.pauseBtn.addEventListener('click', pauseSort);
 refs.stepBtn.addEventListener('click', stepSort);
 refs.haltBtn.addEventListener('click', haltSort);
 refs.resetBtn.addEventListener('click', resetSort);
+refs.replayBtn.addEventListener('click', replayDataset);
 refs.langButtons.forEach((button) => {
   button.addEventListener('click', () => {
     setLocale(button.dataset.locale);
@@ -2955,6 +2979,11 @@ window.addEventListener('keydown', (event) => {
   if (event.code === 'KeyR' && !running) {
     event.preventDefault();
     resetSort();
+  }
+
+  if (event.code === 'KeyD' && !running && !event.ctrlKey && !event.metaKey) {
+    event.preventDefault();
+    replayDataset();
   }
 });
 
