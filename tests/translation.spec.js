@@ -1,8 +1,8 @@
 const { test, expect } = require('@playwright/test');
 
 const cases = [
-  { algorithm: 'counting', phase: /^CONTAR FREQUENCIAS$/, action: /^CONTAR VALOR \d+$/ },
-  { algorithm: 'radix', phase: /^CONTAR DIGITO x1$/, action: /^LER \d+ -> DIGITO \d$/ },
+  { algorithm: 'counting', phase: /^CONTAR FREQUÊNCIAS$/, action: /^CONTAR VALOR \d+$/ },
+  { algorithm: 'radix', phase: /^CONTAR DÍGITO x1$/, action: /^LER \d+ -> DÍGITO \d$/ },
 ];
 
 for (const { algorithm, phase, action } of cases) {
@@ -17,6 +17,16 @@ for (const { algorithm, phase, action } of cases) {
     await expect(page.locator('#action-label')).toHaveText(action);
   });
 }
+
+test('the Portuguese interface uses accents', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#lang-pt').click();
+
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
+  await expect(page.locator('#info-name')).toHaveText('ORDENAÇÃO BOLHA');
+  await expect(page.locator('#action-label')).toHaveText('PRONTO PARA ORDENAÇÃO BOLHA');
+  await expect(page.locator('#app')).not.toContainText(/\b(ordenacao|posicao|execucao|nao|espaco)\b/i);
+});
 
 test('every phase announced by an algorithm has a Portuguese translation', async ({ page }) => {
   await page.goto('/');

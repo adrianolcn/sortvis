@@ -8,7 +8,7 @@
 | STATUS  : ONLINE                                             |
 | STACK   : HTML / CSS / JAVASCRIPT                            |
 | MODE    : ZERO BUILD STEP                                    |
-| DISPLAY : CRT-STYLE CANVAS VISUALIZER                        |
+| DISPLAY : CANVAS VISUALIZER, COLOR BY VALUE                  |
 | CONTROL : START / PAUSE / STEP / HALT / RESET                |
 +--------------------------------------------------------------+
 </pre>
@@ -38,6 +38,12 @@
 
 <div align="center">
 
+<a href="docs/demo/sortvis-demo.mp4"><img src="docs/demo/sortvis-hero.gif" width="100%" alt="Corrida entre Quick Sort e Ordenação Bolha com os mesmos dados" /></a>
+
+<p><em>🏁 Modo corrida: Quick Sort contra Ordenação Bolha, com os mesmos dados. Clique para ver o vídeo.</em></p>
+
+<br/>
+
 <img src="docs/screenshots/sortvis-preview-en.png" width="100%" />
 
 <p><em>🇺🇸 English interface</em></p>
@@ -61,7 +67,7 @@ Dynamic language switching with instant UI updates and local persistence.
 
 ## 🧠 Sobre o projeto
 
-SORT//VIS é um laboratório visual de algoritmos de ordenação com estética CRT.
+SORT//VIS é um laboratório visual de algoritmos de ordenação, em que a cor de cada barra segue o seu valor.
 
 Mais do que animação, ele expõe:
 
@@ -75,8 +81,9 @@ Mais do que animação, ele expõe:
 
 ## ✨ Destaques
 
-- 🟢 UI estilo terminal CRT
+- 🟢 Gráfico em destaque, colorido pelo valor de cada barra
 - 🧮 13 algoritmos
+- 🏁 Modo corrida: dois algoritmos lado a lado, com os mesmos dados
 - ⏭️ Execução passo a passo
 - 📊 Telemetria completa
 - 🌐 i18n integrado

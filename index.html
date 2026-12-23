@@ -5,24 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>SORT//VIS - Retro Sorting Algorithm Visualizer</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323:wght@400&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Pixelify+Sans:wght@500;600&display=swap');
 
   :root {
-    --green: #39ff14;
-    --green-soft: #24be11;
-    --green-deep: #0e2d0b;
-    --green-dim: #0a1609;
-    --amber: #ffb700;
-    --red: #ff5757;
-    --magenta: #ff5cf0;
-    --cyan: #56f0ff;
-    --panel: rgba(5, 15, 5, 0.88);
-    --panel-strong: rgba(1, 9, 1, 0.94);
-    --border: rgba(57, 255, 20, 0.18);
-    --bg: #020702;
-    --bg-2: #041004;
-    --shadow: 0 0 14px rgba(57, 255, 20, 0.22);
-    --shadow-soft: 0 0 10px rgba(57, 255, 20, 0.12);
+    color-scheme: dark;
+    --bg: #0a1418;
+    --surface: #101f24;
+    --surface-2: #172a30;
+    --line: #23393f;
+    --text: #e8f2f0;
+    --muted: #93acab;
+    --lime: #c6f24e;
+    --compare: #ffffff;
+    --swap: #ff4f97;
+    --pivot: #b79bff;
+    --ramp: linear-gradient(90deg, #1f8a9c, #2fd0b5, #c6f24e, #ffc24b, #ff7a59);
+    --pixel: 'Pixelify Sans', 'Courier New', monospace;
+    --sans: 'IBM Plex Sans', system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
   }
 
   * {
@@ -31,816 +31,619 @@
     padding: 0;
   }
 
-  html,
   body {
-    min-height: 100%;
-    background:
-      radial-gradient(circle at top, rgba(18, 70, 18, 0.28), transparent 30%),
-      linear-gradient(180deg, #030a03 0%, #020702 60%, #010401 100%);
-    color: var(--green);
-    font-family: 'Share Tech Mono', monospace;
-  }
-
-  body {
-    overflow: hidden;
-  }
-
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 9999;
-    background: repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 2px,
-      rgba(0, 0, 0, 0.12) 2px,
-      rgba(0, 0, 0, 0.12) 4px
-    );
-  }
-
-  body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 9998;
-    background:
-      radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.72) 100%),
-      linear-gradient(90deg, rgba(57, 255, 20, 0.015), transparent 14%, transparent 86%, rgba(57, 255, 20, 0.015));
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font: 400 1rem/1.5 var(--sans);
   }
 
   #app {
-    position: relative;
-    z-index: 1;
     display: grid;
-    grid-template-rows: auto 1fr auto;
-    gap: 12px;
-    height: 100vh;
-    max-width: 1380px;
+    gap: 16px;
+    max-width: 1480px;
     margin: 0 auto;
-    padding: 16px 18px 14px;
+    padding: 18px 24px 24px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--lime);
+    outline-offset: 2px;
   }
 
   header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     gap: 16px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--border);
   }
 
   .brand {
-    display: grid;
-    gap: 4px;
-  }
-
-  .header-side {
-    display: grid;
-    justify-items: end;
-    gap: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 16px;
   }
 
   .logo {
-    font-family: 'VT323', monospace;
-    font-size: clamp(2.4rem, 4vw, 3.4rem);
-    letter-spacing: 4px;
-    line-height: 0.92;
-    color: #d9ffd2;
-    text-shadow: 0 0 10px rgba(57, 255, 20, 0.5), 0 0 22px rgba(57, 255, 20, 0.18);
+    font: 600 2.1rem/1 var(--pixel);
   }
 
   .logo span {
-    color: var(--amber);
+    color: var(--lime);
   }
 
   .tagline {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 12px;
-    font-size: 0.72rem;
-    letter-spacing: 2.4px;
-    color: rgba(145, 255, 145, 0.72);
-    text-transform: uppercase;
-  }
-
-  .tagline .divider {
-    color: rgba(87, 175, 87, 0.6);
-  }
-
-  #status-bar {
-    display: grid;
-    justify-items: end;
-    gap: 8px;
-    min-width: 320px;
+    color: var(--muted);
+    font-size: 0.92rem;
   }
 
   .lang-switch {
     display: inline-flex;
-    gap: 8px;
-    padding: 6px;
-    border: 1px solid rgba(57, 255, 20, 0.14);
-    background: rgba(5, 14, 5, 0.82);
-    box-shadow: var(--shadow-soft);
+    padding: 3px;
+    border-radius: 8px;
+    background: var(--surface);
   }
 
   .lang-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
-    border: 1px solid transparent;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 6px;
     background: transparent;
-    color: rgba(185, 255, 185, 0.78);
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.72rem;
-    letter-spacing: 1px;
+    color: var(--muted);
+    font: 500 0.85rem var(--sans);
     cursor: pointer;
-    text-transform: uppercase;
   }
 
-  .lang-btn:hover,
-  .lang-btn:focus-visible {
-    border-color: rgba(57, 255, 20, 0.22);
-    background: rgba(57, 255, 20, 0.08);
-    outline: none;
+  .lang-btn:hover {
+    color: var(--text);
   }
 
   .lang-btn.is-active {
-    border-color: rgba(57, 255, 20, 0.34);
-    background: rgba(57, 255, 20, 0.12);
-    color: #f3ffee;
-  }
-
-  .lang-flag {
-    font-size: 0.95rem;
-    line-height: 1;
-  }
-
-  .state-line,
-  .metric-line {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 10px;
-    align-items: center;
-    font-size: 0.74rem;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-  }
-
-  .state-chip {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 100px;
-    padding: 4px 10px;
-    border: 1px solid var(--border);
-    color: #d3ffd0;
-    background: rgba(6, 18, 6, 0.8);
-    box-shadow: inset 0 0 0 1px rgba(57, 255, 20, 0.05), var(--shadow-soft);
-  }
-
-  .metric-chip {
-    padding: 2px 0;
-  }
-
-  .metric-chip strong {
-    font-weight: 400;
-    color: #e5ffe0;
-  }
-
-  .metric-chip .amber {
-    color: var(--amber);
-  }
-
-  .metric-chip .red {
-    color: var(--red);
-  }
-
-  .metric-chip .cyan {
-    color: var(--cyan);
-  }
-
-  .shell {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 320px;
-    gap: 12px;
-    min-height: 0;
+    background: var(--surface-2);
+    color: var(--text);
   }
 
   .screen {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 31%);
-    grid-template-rows: minmax(420px, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) 344px;
     grid-template-areas:
       "canvas info"
       "footer footer";
-    gap: 12px;
-    min-height: 0;
-    padding: 12px;
-    border: 1px solid var(--border);
-    background:
-      linear-gradient(180deg, rgba(10, 32, 10, 0.42), rgba(3, 8, 3, 0.94)),
-      radial-gradient(circle at top, rgba(57, 255, 20, 0.09), transparent 36%);
-    box-shadow: inset 0 0 0 1px rgba(57, 255, 20, 0.04), 0 0 24px rgba(0, 0, 0, 0.26);
+    border-radius: 14px;
+    background: var(--surface);
     overflow: hidden;
-    border-radius: 8px;
   }
 
   #canvas-wrap {
     position: relative;
     grid-area: canvas;
-    min-height: 420px;
-    border: 1px solid rgba(57, 255, 20, 0.1);
-    background:
-      linear-gradient(180deg, rgba(2, 12, 2, 0.78), rgba(0, 4, 0, 0.92)),
-      radial-gradient(circle at top, rgba(57, 255, 20, 0.04), transparent 32%);
-    overflow: hidden;
-    border-radius: 6px;
+    min-height: max(300px, calc(100vh - 340px));
+    background: #071013;
   }
 
   canvas {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
     height: 100%;
   }
 
-  .overlay {
-    position: relative;
-    border: 1px solid var(--border);
-    background: var(--panel);
-    backdrop-filter: blur(2px);
-    box-shadow: var(--shadow-soft);
+  .state-line {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 500 0.82rem var(--mono);
+  }
+
+  .state-chip {
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  [data-state="running"] .state-chip,
+  [data-state="completed"] .state-chip {
+    background: var(--lime);
+    color: #10190a;
+  }
+
+  [data-state="paused"] .state-chip {
+    background: #ffc24b;
+    color: #1d1503;
+  }
+
+  [data-state="halted"] .state-chip {
+    background: var(--swap);
+    color: #26020f;
+  }
+
+  #progress-label {
+    font-weight: 500;
+    text-shadow: 0 0 4px #071013, 0 0 4px #071013;
+  }
+
+  .progress-track {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: 4px;
+  }
+
+  #progress-bar {
+    width: 0;
+    height: 100%;
+    background: var(--lime);
   }
 
   #info-panel {
     grid-area: info;
-    padding: 12px 14px;
-  }
-
-  .info-layout {
-    display: grid;
-    gap: 10px;
-  }
-
-  .info-main {
-    display: grid;
-    gap: 0;
-  }
-
-  .panel-title {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 10px;
-    margin-bottom: 8px;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 22px;
   }
 
   .algo-name {
-    font-family: 'VT323', monospace;
-    font-size: 1.8rem;
-    line-height: 0.92;
-    letter-spacing: 2px;
-    color: var(--amber);
+    font: 600 1.45rem/1.1 var(--pixel);
   }
 
   .algo-family {
-    font-size: 0.68rem;
-    letter-spacing: 1.4px;
-    color: rgba(141, 255, 141, 0.7);
-    text-transform: uppercase;
-  }
-
-  .meta-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 10px;
-    margin-bottom: 10px;
-  }
-
-  .meta-item {
-    padding: 8px;
-    border: 1px solid rgba(57, 255, 20, 0.1);
-    background: rgba(4, 12, 4, 0.64);
-  }
-
-  .meta-item span {
-    display: block;
-    font-size: 0.62rem;
-    letter-spacing: 1.6px;
-    color: rgba(128, 204, 128, 0.72);
-    text-transform: uppercase;
-    margin-bottom: 4px;
-  }
-
-  .meta-item strong {
-    font-weight: 400;
-    color: #eeffe8;
+    margin-top: 4px;
+    color: var(--lime);
+    font-size: 0.9rem;
   }
 
   .desc {
-    color: rgba(182, 255, 182, 0.8);
-    font-size: 0.73rem;
-    line-height: 1.65;
+    color: #c3d4d2;
+    font-size: 0.94rem;
   }
 
-  .info-rail {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-  }
-
-  .rail-item {
-    padding: 7px 8px;
-    border: 1px solid rgba(57, 255, 20, 0.1);
-    background: rgba(4, 12, 4, 0.64);
-  }
-
-  .rail-item span {
-    display: block;
-    margin-bottom: 4px;
-    font-size: 0.58rem;
-    letter-spacing: 1.5px;
-    color: rgba(130, 208, 130, 0.72);
-    text-transform: uppercase;
-  }
-
-  .rail-item strong {
-    display: block;
-    font-weight: 400;
-    font-size: 0.8rem;
-    color: #ecffe6;
-    word-break: break-word;
-  }
-
-  #screen-footer {
-    grid-area: footer;
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 12px;
-    font-size: 0.7rem;
-    letter-spacing: 1.25px;
-    text-transform: uppercase;
-  }
-
-  #screen-footer strong {
-    font-weight: 400;
-    color: #eeffe8;
-  }
-
-  .footer-card {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 8px 10px;
-    border: 1px solid rgba(57, 255, 20, 0.08);
-    background: rgba(4, 11, 4, 0.66);
-  }
-
-  .footer-card strong {
-    display: block;
-    margin-top: 5px;
-  }
-
-  .sidebar {
-    display: grid;
-    grid-template-rows: auto 1fr;
-    gap: 12px;
-    min-height: 0;
-  }
-
-  .terminal-card {
-    border: 1px solid var(--border);
-    background: var(--panel-strong);
-    box-shadow: inset 0 0 0 1px rgba(57, 255, 20, 0.04), var(--shadow);
-    border-radius: 8px;
-    overflow: hidden;
-  }
-
-  .terminal-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--border);
-    background: rgba(57, 255, 20, 0.05);
-    font-size: 0.68rem;
-    letter-spacing: 1.8px;
-    text-transform: uppercase;
-    color: rgba(155, 255, 155, 0.84);
-  }
-
-  .terminal-body {
-    padding: 12px;
-  }
-
+  .meta-grid,
   .hud-grid {
     display: grid;
+  }
+
+  .meta-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 8px 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .meta-item span,
+  .meta-item strong {
+    display: block;
   }
 
   .hud-item {
-    padding: 10px;
-    border: 1px solid rgba(57, 255, 20, 0.1);
-    background: rgba(3, 10, 3, 0.76);
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border-top: 1px solid var(--line);
+    font-size: 0.9rem;
   }
 
+  .meta-item span,
   .hud-item span {
-    display: block;
-    margin-bottom: 4px;
-    font-size: 0.63rem;
-    letter-spacing: 1.7px;
-    color: rgba(123, 201, 123, 0.76);
-    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .meta-item span {
+    font-size: 0.8rem;
+  }
+
+  .meta-item strong,
+  .hud-item strong {
+    font: 500 0.9rem var(--mono);
   }
 
   .hud-item strong {
-    font-weight: 400;
-    color: #f0ffee;
+    text-align: right;
   }
 
-  .accent-amber {
-    color: var(--amber);
+  body:not(.is-race) .race-only,
+  .is-race .solo-only {
+    display: none;
   }
 
-  .accent-red {
-    color: var(--red);
-  }
-
-  .accent-cyan {
-    color: var(--cyan);
-  }
-
-  .accent-magenta {
-    color: var(--magenta);
-  }
-
-  .log-list {
-    list-style: none;
+  .race-heads {
+    position: absolute;
+    inset: 50px 0 auto;
+    z-index: 1;
     display: grid;
-    gap: 8px;
-    margin-top: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .log-list li {
-    padding: 10px;
-    border-left: 2px solid rgba(57, 255, 20, 0.28);
-    background: rgba(3, 10, 3, 0.75);
-    color: rgba(195, 255, 195, 0.84);
-    font-size: 0.72rem;
-    line-height: 1.45;
+  .race-head {
+    padding: 0 16px;
+  }
+
+  .race-head strong {
+    display: block;
+    font: 600 1.15rem/1.2 var(--pixel);
+  }
+
+  .race-head span {
+    color: var(--muted);
+    font: 400 0.84rem var(--mono);
+  }
+
+  .race-head.is-winner span {
+    color: var(--lime);
+  }
+
+  .race-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  .race-table th,
+  .race-table td {
+    padding: 2px 0 2px 10px;
+    border-top: 1px solid var(--line);
+    font-weight: 400;
+    text-align: right;
+  }
+
+  .race-table thead th,
+  .race-table thead td {
+    border-top: 0;
+    font-weight: 500;
+    vertical-align: bottom;
+  }
+
+  .race-table tbody th {
+    padding-left: 0;
+    color: var(--muted);
+    text-align: left;
+  }
+
+  .race-table td {
+    font: 500 0.84rem var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .race-table .is-best {
+    color: var(--lime);
+  }
+
+  #race-result {
+    min-height: 1.5em;
+    font-size: 1.05rem;
   }
 
   .legend {
     display: grid;
-    gap: 10px;
+    gap: 2px;
+    margin-top: auto;
+    color: var(--muted);
+    font-size: 0.84rem;
   }
 
   .legend-row {
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 0.72rem;
-    color: rgba(183, 255, 183, 0.86);
   }
 
   .swatch {
-    width: 14px;
-    height: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 0 8px rgba(255, 255, 255, 0.08);
+    flex: none;
+    width: 26px;
+    height: 10px;
+    border-radius: 3px;
   }
 
-  .kbd-hints {
-    display: grid;
-    gap: 7px;
-    margin-top: 12px;
-    color: rgba(190, 255, 190, 0.78);
-    font-size: 0.72rem;
+  #screen-footer {
+    grid-area: footer;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 32px;
+    padding: 14px 22px;
+    border-top: 1px solid var(--line);
   }
 
-  .kbd-hints code {
-    padding: 2px 6px;
-    border: 1px solid rgba(57, 255, 20, 0.16);
-    background: rgba(7, 18, 7, 0.86);
-    color: #f0ffee;
+  .metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
+  }
+
+  .metric span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .metric strong {
+    display: block;
+    min-width: 5ch;
+    font: 500 1.45rem/1.2 var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .now {
+    flex: 1 1 260px;
+    min-width: 0;
+    font: 400 0.84rem/1.5 var(--mono);
+    text-align: right;
+  }
+
+  .now strong {
+    font-weight: 500;
+  }
+
+  .now span {
+    color: var(--muted);
   }
 
   footer {
     display: grid;
-    gap: 10px;
-    border-top: 1px solid var(--border);
-    padding-top: 10px;
+    gap: 16px;
   }
 
   .controls {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
+    align-items: end;
+    gap: 14px 20px;
   }
 
   .ctrl-group {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 10px;
-    border: 1px solid rgba(57, 255, 20, 0.1);
-    background: rgba(5, 12, 5, 0.82);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 10px;
   }
 
   .ctrl-label {
-    white-space: nowrap;
-    font-size: 0.64rem;
-    letter-spacing: 1.8px;
-    color: rgba(122, 198, 122, 0.76);
-    text-transform: uppercase;
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+
+  .value-label {
+    font: 500 0.84rem/1.5 var(--mono);
   }
 
   select,
   input[type="range"] {
-    border: 1px solid rgba(57, 255, 20, 0.16);
-    background: rgba(4, 12, 4, 0.92);
-    color: var(--green);
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.78rem;
-    outline: none;
+    grid-column: 1 / -1;
+    height: 42px;
   }
 
   select {
-    min-width: 176px;
-    padding: 6px 8px;
+    min-width: 172px;
+    padding: 0 34px 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2393acab' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;
+    color: var(--text);
+    font: 400 0.95rem var(--sans);
     appearance: none;
     cursor: pointer;
   }
 
-  select:hover,
-  select:focus,
-  input[type="range"]:hover,
-  input[type="range"]:focus {
-    border-color: rgba(57, 255, 20, 0.35);
-    box-shadow: var(--shadow-soft);
+  select:hover:not(:disabled) {
+    border-color: var(--muted);
   }
 
-  select option {
-    background: #041004;
+  select:disabled,
+  input[type="range"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   input[type="range"] {
-    width: 120px;
-    accent-color: var(--green);
-  }
-
-  .value-label {
-    min-width: 44px;
-    text-align: right;
-    color: #eaffea;
-    font-size: 0.76rem;
+    width: 130px;
+    accent-color: var(--lime);
+    cursor: pointer;
   }
 
   .button-row {
     display: flex;
-    flex-wrap: wrap;
     gap: 8px;
-    margin-left: auto;
   }
 
   .btn {
-    border: 1px solid rgba(57, 255, 20, 0.24);
-    background: transparent;
-    color: var(--green);
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.78rem;
-    letter-spacing: 1.8px;
-    text-transform: uppercase;
-    padding: 8px 14px;
+    min-height: 42px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: 500 0.95rem var(--sans);
     cursor: pointer;
-    transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
   }
 
   .btn:hover:not(:disabled) {
-    transform: translateY(-1px);
-    background: rgba(57, 255, 20, 0.1);
-    box-shadow: var(--shadow-soft);
-  }
-
-  .btn:active:not(:disabled) {
-    transform: translateY(0);
+    background: #21393f;
   }
 
   .btn.primary {
-    background: rgba(57, 255, 20, 0.18);
-    border-color: rgba(57, 255, 20, 0.42);
-    color: #f4fff1;
+    min-width: 116px;
+    background: var(--lime);
+    color: #10190a;
+    font-weight: 600;
   }
 
-  .btn.warning {
-    border-color: rgba(255, 183, 0, 0.4);
-    color: var(--amber);
-  }
-
-  .btn.danger {
-    border-color: rgba(255, 87, 87, 0.42);
-    color: var(--red);
+  .btn.primary:hover:not(:disabled) {
+    background: #d7fb70;
   }
 
   .btn:disabled {
-    opacity: 0.38;
+    opacity: 0.42;
     cursor: not-allowed;
-    box-shadow: none;
+  }
+
+  .details {
+    border-radius: 14px;
+    background: var(--surface);
+  }
+
+  .details summary {
+    padding: 14px 22px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .details-body {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 36px;
+    padding: 4px 22px 22px;
+  }
+
+  .log-list {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    list-style: none;
+    color: #c3d4d2;
+    font: 400 0.82rem/1.5 var(--mono);
+  }
+
+  .kbd-hints {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .kbd-hints code {
+    display: inline-block;
+    min-width: 28px;
+    padding: 1px 8px;
+    border-radius: 5px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: 500 0.82rem var(--mono);
+    text-align: center;
   }
 
   .footer-note {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 10px;
-    font-size: 0.7rem;
-    letter-spacing: 1.4px;
-    color: rgba(150, 235, 150, 0.74);
-    text-transform: uppercase;
+    gap: 4px 16px;
+    color: var(--muted);
+    font-size: 0.84rem;
   }
 
   @media (max-width: 1120px) {
-    body {
-      overflow: auto;
-    }
-
-    #app {
-      height: auto;
-      min-height: 100vh;
-    }
-
-    .shell {
-      grid-template-columns: 1fr;
-    }
-
     .screen {
-      grid-template-columns: minmax(0, 1fr) 320px;
-      grid-template-rows: minmax(360px, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) 280px;
     }
 
-    .sidebar {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-rows: auto;
-    }
-
-    .button-row {
-      margin-left: 0;
+    #canvas-wrap {
+      min-height: max(440px, 56vh);
     }
   }
 
   @media (max-width: 760px) {
     #app {
-      padding: 12px;
-      gap: 10px;
+      gap: 14px;
+      padding: 12px 12px calc(124px + env(safe-area-inset-bottom));
     }
 
-    header {
-      flex-direction: column;
-      align-items: stretch;
-    }
-
-    .header-side {
-      justify-items: start;
-    }
-
-    #status-bar {
-      justify-items: start;
-      min-width: 0;
-    }
-
-    .state-line,
-    .metric-line {
-      justify-content: flex-start;
-    }
-
-    .lang-switch {
-      align-self: flex-start;
+    .tagline {
+      display: none;
     }
 
     .screen {
-      display: grid;
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: clamp(180px, 34vh, 260px) auto auto;
       grid-template-areas:
         "canvas"
         "info"
         "footer";
-      align-content: start;
-      min-height: 0;
-      overflow: visible;
-      padding: 0;
-      gap: 0;
     }
 
     #canvas-wrap {
-      position: relative;
-      min-height: 180px;
-      height: clamp(180px, 34vh, 260px);
-      border: none;
-      border-bottom: 1px solid rgba(57, 255, 20, 0.12);
-      border-radius: 0;
-    }
-
-    .overlay {
-      position: static;
-      margin: 0;
-      width: auto;
-      border-left: none;
-      border-right: none;
-      border-radius: 0;
-      box-shadow: none;
+      min-height: clamp(180px, 34vh, 260px);
     }
 
     #info-panel {
-      padding: 12px;
-      background: linear-gradient(180deg, rgba(4, 18, 4, 0.94), rgba(2, 10, 2, 0.96));
-    }
-
-    .info-layout {
-      grid-template-columns: minmax(0, 1fr) 94px;
-      align-items: stretch;
-      gap: 10px;
-    }
-
-    .info-rail {
-      grid-template-columns: 1fr;
-      align-content: start;
+      padding: 16px;
     }
 
     #screen-footer {
+      padding: 14px 16px;
+    }
+
+    .metrics {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      align-items: stretch;
-      gap: 8px;
-      padding: 10px 12px 12px;
-      border-top: 1px solid rgba(57, 255, 20, 0.1);
-      background: linear-gradient(180deg, rgba(3, 12, 3, 0.92), rgba(1, 7, 1, 0.98));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      width: 100%;
     }
 
-    .panel-title {
-      align-items: flex-start;
+    .metric strong {
+      font-size: 1.2rem;
     }
 
-    .algo-name {
-      font-size: 1.55rem;
-    }
-
-    .algo-family {
-      padding-top: 4px;
-      text-align: right;
-    }
-
-    .meta-grid {
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    .meta-item {
-      padding: 7px 8px;
-    }
-
-    .desc {
-      font-size: 0.68rem;
-      line-height: 1.55;
-    }
-
-    .rail-item {
-      padding: 6px 7px;
-    }
-
-    .rail-item strong {
-      font-size: 0.72rem;
-    }
-
-    .footer-card {
-      padding: 8px 9px;
-    }
-
-    .sidebar {
-      grid-template-columns: 1fr;
+    .now {
+      text-align: left;
     }
 
     .controls {
-      align-items: stretch;
-    }
-
-    .ctrl-group {
-      flex: 1 1 100%;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     select,
     input[type="range"] {
       width: 100%;
       min-width: 0;
+    }
+
+    .ctrl-order {
+      grid-column: 1 / -1;
+    }
+
+    .is-race .screen {
+      grid-template-rows: auto;
+      grid-template-areas:
+        "canvas"
+        "footer"
+        "info";
+    }
+
+    .is-race #screen-footer {
+      min-height: 104px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .is-race #canvas-wrap {
+      min-height: clamp(320px, 48vh, 420px);
+    }
+
+    .race-heads {
+      inset: 46px 0 0;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+
+    .race-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .race-head strong {
+      font-size: 1rem;
+    }
+
+    .details-body {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     /* Fixed so that the chart and its controls are on screen together. */
@@ -850,299 +653,91 @@
       z-index: 20;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-      border-top: 1px solid rgba(57, 255, 20, 0.3);
-      background: rgba(1, 7, 1, 0.96);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line);
+      background: var(--bg);
     }
 
     .button-row .btn {
       min-height: 44px;
       padding-inline: 4px;
     }
-
-    #app {
-      padding-bottom: calc(124px + env(safe-area-inset-bottom));
-    }
-
-    .btn {
-      width: 100%;
-    }
-  }
-
-  @media (max-width: 540px) {
-    #app {
-      padding-inline: 8px;
-      padding-top: 8px;
-    }
-
-    .screen {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: clamp(150px, 28vh, 210px) auto auto;
-    }
-
-    #canvas-wrap {
-      min-height: 150px;
-      height: clamp(150px, 28vh, 210px);
-    }
-
-    .state-chip {
-      min-width: 84px;
-    }
-
-    .state-line,
-    .metric-line,
-    .footer-note {
-      gap: 8px;
-    }
-
-    .ctrl-group {
-      padding: 8px;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .ctrl-label,
-    .value-label {
-      min-width: 100%;
-      text-align: left;
-    }
-
-    #status-bar {
-      gap: 10px;
-    }
-
-    .panel-title {
-      gap: 6px;
-      margin-bottom: 7px;
-    }
-
-    .algo-name {
-      font-size: 1.35rem;
-    }
-
-    .algo-family,
-    .desc,
-    #screen-footer {
-      font-size: 0.65rem;
-    }
-
-    .meta-item strong {
-      font-size: 0.95rem;
-    }
-
-    .info-layout {
-      grid-template-columns: minmax(0, 1fr) 82px;
-      gap: 8px;
-    }
-
-    .rail-item {
-      padding: 6px;
-    }
-
-    .rail-item span {
-      font-size: 0.52rem;
-    }
-
-    .rail-item strong {
-      font-size: 0.68rem;
-    }
-
-    #screen-footer {
-      grid-template-columns: 1fr;
-    }
-
-    .logo {
-      font-size: 2.4rem;
-    }
-
-    .meta-grid,
-    .hud-grid {
-      grid-template-columns: 1fr;
-    }
   }
 </style>
 </head>
-<body>
+<body data-state="idle">
 <div id="app">
   <header>
     <div class="brand">
-      <div class="logo">SORT<span>//</span>VIS</div>
-      <div class="tagline">
-        <span id="tagline-lab">Retro Sorting Lab</span>
-        <span class="divider">::</span>
-        <span id="tagline-stack">Pure HTML + CSS + JavaScript</span>
-        <span class="divider">::</span>
-        <span id="tagline-core">Step-by-Step Execution Core</span>
-      </div>
+      <h1 class="logo">SORT<span>//</span>VIS</h1>
+      <p class="tagline" id="tagline">Watch 13 sorting algorithms, one step at a time</p>
     </div>
-
-    <div class="header-side">
-      <div id="status-bar">
-        <div class="state-line">
-          <span class="state-chip" id="run-state">IDLE</span>
-          <span class="metric-chip"><span id="mode-label">MODE</span> <strong id="dataset-label">RANDOM</strong></span>
-          <span class="metric-chip"><span id="progress-text-label">PROGRESS</span> <strong id="progress-label">0%</strong></span>
-        </div>
-        <div class="metric-line">
-          <span class="metric-chip">CMP <strong class="amber" id="cmp-count">0</strong></span>
-          <span class="metric-chip">SWP <strong class="red" id="swp-count">0</strong></span>
-          <span class="metric-chip">READ <strong class="cyan" id="read-count">0</strong></span>
-          <span class="metric-chip">WRITE <strong id="write-count">0</strong></span>
-          <span class="metric-chip"><span id="time-label">TIME</span> <strong id="time-display">0.000s</strong></span>
-        </div>
-      </div>
-
       <div class="lang-switch" role="group" aria-label="Language selector">
         <button class="lang-btn is-active" id="lang-en" type="button" data-locale="en" aria-label="Use English">
-          <span class="lang-flag">🇺🇸</span>
           <span>EN</span>
         </button>
         <button class="lang-btn" id="lang-pt" type="button" data-locale="pt" aria-label="Usar português do Brasil">
-          <span class="lang-flag">🇧🇷</span>
           <span>PT-BR</span>
         </button>
       </div>
-    </div>
   </header>
 
-  <section class="shell">
-    <div class="screen">
-      <div id="canvas-wrap">
-        <canvas id="c"></canvas>
+  <main class="screen">
+    <div id="canvas-wrap">
+      <canvas id="c"></canvas>
+      <div class="progress-track"><div id="progress-bar"></div></div>
+      <div class="state-line">
+        <span class="state-chip" id="run-state">IDLE</span>
+        <strong id="progress-label">0%</strong>
       </div>
-
-      <div class="overlay" id="info-panel">
-        <div class="info-layout">
-          <div class="info-main">
-            <div class="panel-title">
-              <div class="algo-name" id="info-name">BUBBLE SORT</div>
-              <div class="algo-family" id="info-family">Exchange</div>
-            </div>
-
-            <div class="meta-grid">
-              <div class="meta-item">
-                <span id="info-time-label">Time</span>
-                <strong id="info-time">O(n^2)</strong>
-              </div>
-              <div class="meta-item">
-                <span id="info-space-label">Space</span>
-                <strong id="info-space">O(1)</strong>
-              </div>
-              <div class="meta-item">
-                <span id="info-stable-label">Stable</span>
-                <strong id="info-stable">YES</strong>
-              </div>
-              <div class="meta-item">
-                <span id="info-best-label">Best Case</span>
-                <strong id="info-best">O(n)</strong>
-              </div>
-            </div>
-
-            <div class="desc" id="info-desc">
-              Repeatedly compares adjacent elements and bubbles the largest value toward the right edge on each pass.
-            </div>
-          </div>
-
-          <div class="info-rail" aria-label="Algorithm status rail">
-            <div class="rail-item">
-              <span id="rail-run-label">Run</span>
-              <strong id="rail-state">IDLE</strong>
-            </div>
-            <div class="rail-item">
-              <span id="rail-bars-label">Bars</span>
-              <strong id="rail-size">60</strong>
-            </div>
-            <div class="rail-item">
-              <span id="rail-mode-label">Mode</span>
-              <strong id="rail-mode">RND</strong>
-            </div>
-            <div class="rail-item">
-              <span id="rail-load-label">Load</span>
-              <strong id="rail-progress">0%</strong>
-            </div>
-            <div class="rail-item">
-              <span id="rail-speed-label">Spd</span>
-              <strong id="rail-speed">07</strong>
-            </div>
-            <div class="rail-item">
-              <span id="rail-ops-label">Ops</span>
-              <strong id="rail-ops">0</strong>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="overlay" id="screen-footer">
-        <div class="footer-card"><span id="phase-title">PHASE</span> <strong id="phase-label">DATASET READY</strong></div>
-        <div class="footer-card"><span id="action-title">ACTION</span> <strong id="action-label">SYSTEM BOOT COMPLETE</strong></div>
+      <div class="race-heads race-only">
+        <div class="race-head"><strong id="race-name-0"></strong><span id="race-steps-0"></span></div>
+        <div class="race-head"><strong id="race-name-1"></strong><span id="race-steps-1"></span></div>
       </div>
     </div>
 
-    <aside class="sidebar">
-      <section class="terminal-card">
-        <div class="terminal-head">
-          <span id="system-monitor-title">System Monitor</span>
-          <span id="speed-readout">SPD 07</span>
-        </div>
-        <div class="terminal-body">
-          <div class="hud-grid">
-            <div class="hud-item">
-              <span id="hud-size-label">Array Size</span>
-              <strong id="hud-size">60 bars</strong>
-            </div>
-            <div class="hud-item">
-              <span id="hud-algo-label">Algorithm</span>
-              <strong id="hud-algo">Bubble Sort</strong>
-            </div>
-            <div class="hud-item">
-              <span id="hud-sorted-label">Sorted Slots</span>
-              <strong id="hud-sorted">0 / 60</strong>
-            </div>
-            <div class="hud-item">
-              <span id="hud-pivot-label">Pivot / Focus</span>
-              <strong id="hud-pivot">none</strong>
-            </div>
-            <div class="hud-item">
-              <span id="hud-highlight-label">Highlighted</span>
-              <strong id="hud-highlight">none</strong>
-            </div>
-            <div class="hud-item">
-              <span id="hud-range-label">Range Window</span>
-              <strong id="hud-range">full array</strong>
-            </div>
-          </div>
+    <div id="info-panel">
+      <div class="race-only">
+        <h2 class="algo-name" id="race-title">RACE</h2>
+      </div>
+      <p class="desc race-only" id="race-rules"></p>
+      <table class="race-table race-only">
+        <thead><tr><td></td><th scope="col" id="race-col-0"></th><th scope="col" id="race-col-1"></th></tr></thead>
+        <tbody id="race-rows"></tbody>
+      </table>
+      <div class="solo-only">
+        <h2 class="algo-name" id="info-name">BUBBLE SORT</h2>
+        <p class="algo-family" id="info-family">Exchange</p>
+      </div>
+      <p class="desc solo-only" id="info-desc"></p>
+      <div class="meta-grid solo-only">
+            <div class="meta-item"><span id="info-time-label">Time</span><strong id="info-time">O(n^2)</strong></div>
+            <div class="meta-item"><span id="info-best-label">Best Case</span><strong id="info-best">O(n)</strong></div>
+            <div class="meta-item"><span id="info-space-label">Space</span><strong id="info-space">O(1)</strong></div>
+            <div class="meta-item"><span id="info-stable-label">Stable</span><strong id="info-stable">YES</strong></div>
+      </div>
+      <div class="legend">
+          <div class="legend-row"><span class="swatch" style="background: var(--ramp)"></span><span id="legend-idle">Color follows the value</span></div>
+          <div class="legend-row"><span class="swatch" style="background: var(--compare)"></span><span id="legend-compare">Comparing</span></div>
+          <div class="legend-row"><span class="swatch" style="background: var(--swap)"></span><span id="legend-swap">Swap / write target</span></div>
+          <div class="legend-row"><span class="swatch" style="background: var(--pivot)"></span><span id="legend-pivot">Pivot marker</span></div>
+          <div class="legend-row"><span class="swatch" style="background: var(--lime); height: 4px"></span><span id="legend-sorted">Locked sorted position</span></div>
+          <div class="legend-row"><span class="swatch" style="background: #2b474e"></span><span id="legend-range">Active range</span></div>
+      </div>
+    </div>
 
-          <ul class="log-list" id="log-list"></ul>
-        </div>
-      </section>
-
-      <section class="terminal-card">
-        <div class="terminal-head">
-          <span id="legend-title">Legend / Controls</span>
-          <span id="legend-subtitle">CRT HUD</span>
-        </div>
-        <div class="terminal-body">
-          <div class="legend">
-            <div class="legend-row"><span class="swatch" style="background:#1a5c1a;"></span><span id="legend-idle">Idle bars</span></div>
-            <div class="legend-row"><span class="swatch" style="background:#ffb700;"></span><span id="legend-compare">Comparison highlight</span></div>
-            <div class="legend-row"><span class="swatch" style="background:#ff5757;"></span><span id="legend-swap">Swap / write target</span></div>
-            <div class="legend-row"><span class="swatch" style="background:#ff5cf0;"></span><span id="legend-pivot">Pivot marker</span></div>
-            <div class="legend-row"><span class="swatch" style="background:#00b400;"></span><span id="legend-sorted">Locked sorted position</span></div>
-            <div class="legend-row"><span class="swatch" style="background:#56f0ff;"></span><span id="legend-range">Active range band</span></div>
-          </div>
-
-          <div class="kbd-hints">
-            <div><code>Space</code> <span id="hint-space">run or pause</span></div>
-            <div><code>S</code> <span id="hint-step">single-step</span></div>
-            <div><code>H</code> <span id="hint-halt">halt current sort</span></div>
-            <div><code>R</code> <span id="hint-reset">reset dataset</span></div>
-            <div><code>D</code> <span id="hint-replay">restore same data</span></div>
-          </div>
-        </div>
-      </section>
-    </aside>
-  </section>
+    <div id="screen-footer">
+      <p class="race-only" id="race-result" aria-live="polite"></p>
+      <div class="metrics solo-only">
+          <div class="metric"><span id="cmp-label">Comparisons</span><strong id="cmp-count">0</strong></div>
+          <div class="metric"><span id="swp-label">Swaps</span><strong id="swp-count">0</strong></div>
+          <div class="metric"><span id="read-label">Reads</span><strong id="read-count">0</strong></div>
+          <div class="metric"><span id="write-label">Writes</span><strong id="write-count">0</strong></div>
+          <div class="metric"><span id="time-label">Time</span><strong id="time-display">0.000s</strong></div>
+      </div>
+      <p class="now solo-only"><strong id="phase-label">DATASET READY</strong><br /><span id="action-label">SYSTEM BOOT COMPLETE</span></p>
+    </div>
+  </main>
 
   <footer>
     <div class="controls">
@@ -1164,20 +759,11 @@
           <option value="radix">Radix Sort (LSD)</option>
         </select>
       </div>
-
       <div class="ctrl-group">
-        <span class="ctrl-label" id="ctrl-elements-label">Elements</span>
-        <input type="range" id="size-range" min="12" max="240" value="60" />
-        <span class="value-label" id="size-label">60</span>
+        <span class="ctrl-label" id="ctrl-rival-label">Race against</span>
+        <select id="rival-select" aria-labelledby="ctrl-rival-label"></select>
       </div>
-
-      <div class="ctrl-group">
-        <span class="ctrl-label" id="ctrl-speed-label">Speed</span>
-        <input type="range" id="speed-range" min="1" max="12" value="7" />
-        <span class="value-label" id="speed-label">07</span>
-      </div>
-
-      <div class="ctrl-group">
+      <div class="ctrl-group ctrl-order">
         <span class="ctrl-label" id="ctrl-dataset-label">Dataset</span>
         <select id="order-select" aria-label="Select initial ordering">
           <option value="random">Random</option>
@@ -1188,16 +774,46 @@
           <option value="sawtooth">Sawtooth</option>
         </select>
       </div>
+      <div class="ctrl-group">
+        <label class="ctrl-label" id="ctrl-elements-label" for="size-range">Elements</label>
+        <span class="value-label" id="size-label">60</span>
+        <input type="range" id="size-range" min="12" max="240" value="60" />
+      </div>
+      <div class="ctrl-group">
+        <label class="ctrl-label" id="ctrl-speed-label" for="speed-range">Speed</label>
+        <span class="value-label" id="speed-label">07</span>
+        <input type="range" id="speed-range" min="1" max="12" value="7" />
+      </div>
 
       <div class="button-row">
-        <button class="btn" id="btn-reset" type="button">Reset</button>
-        <button class="btn" id="btn-replay" type="button">Same Data</button>
-        <button class="btn warning" id="btn-step" type="button">Step</button>
-        <button class="btn" id="btn-pause" type="button" disabled>Pause</button>
         <button class="btn primary" id="btn-run" type="button">Start</button>
-        <button class="btn danger" id="btn-halt" type="button" disabled>Halt</button>
+        <button class="btn" id="btn-pause" type="button" disabled>Pause</button>
+        <button class="btn" id="btn-step" type="button">Step</button>
+        <button class="btn" id="btn-halt" type="button" disabled>Halt</button>
+        <button class="btn" id="btn-replay" type="button">Same Data</button>
+        <button class="btn" id="btn-reset" type="button">Reset</button>
       </div>
     </div>
+
+    <details class="details">
+      <summary id="system-monitor-title">System Monitor</summary>
+      <div class="details-body">
+        <div class="hud-grid solo-only">
+            <div class="hud-item"><span id="hud-sorted-label">Sorted Slots</span><strong id="hud-sorted">0 / 60</strong></div>
+            <div class="hud-item"><span id="hud-pivot-label">Pivot / Focus</span><strong id="hud-pivot">none</strong></div>
+            <div class="hud-item"><span id="hud-highlight-label">Highlighted</span><strong id="hud-highlight">none</strong></div>
+            <div class="hud-item"><span id="hud-range-label">Range Window</span><strong id="hud-range">full array</strong></div>
+        </div>
+        <ul class="log-list" id="log-list"></ul>
+          <div class="kbd-hints">
+            <div><code>Space</code> <span id="hint-space">run or pause</span></div>
+            <div><code>S</code> <span id="hint-step">single-step</span></div>
+            <div><code>H</code> <span id="hint-halt">halt current sort</span></div>
+            <div><code>R</code> <span id="hint-reset">reset dataset</span></div>
+            <div><code>D</code> <span id="hint-replay">restore same data</span></div>
+          </div>
+      </div>
+    </details>
 
     <div class="footer-note">
       <span id="footer-note-primary">Expanded algorithm pack for portfolio-ready demos</span>
@@ -1212,13 +828,13 @@ const ctx = canvas.getContext('2d');
 
 const refs = {
   algoSelect: document.getElementById('algo-select'),
+  rivalSelect: document.getElementById('rival-select'),
   orderSelect: document.getElementById('order-select'),
   langButtons: document.querySelectorAll('.lang-btn'),
   sizeRange: document.getElementById('size-range'),
   speedRange: document.getElementById('speed-range'),
   sizeLabel: document.getElementById('size-label'),
   speedLabel: document.getElementById('speed-label'),
-  speedReadout: document.getElementById('speed-readout'),
   runBtn: document.getElementById('btn-run'),
   pauseBtn: document.getElementById('btn-pause'),
   stepBtn: document.getElementById('btn-step'),
@@ -1226,8 +842,8 @@ const refs = {
   resetBtn: document.getElementById('btn-reset'),
   replayBtn: document.getElementById('btn-replay'),
   runState: document.getElementById('run-state'),
-  datasetLabel: document.getElementById('dataset-label'),
   progressLabel: document.getElementById('progress-label'),
+  progressBar: document.getElementById('progress-bar'),
   cmpCount: document.getElementById('cmp-count'),
   swpCount: document.getElementById('swp-count'),
   readCount: document.getElementById('read-count'),
@@ -1242,48 +858,37 @@ const refs = {
   infoStable: document.getElementById('info-stable'),
   infoBest: document.getElementById('info-best'),
   infoDesc: document.getElementById('info-desc'),
-  railState: document.getElementById('rail-state'),
-  railSize: document.getElementById('rail-size'),
-  railMode: document.getElementById('rail-mode'),
-  railProgress: document.getElementById('rail-progress'),
-  railSpeed: document.getElementById('rail-speed'),
-  railOps: document.getElementById('rail-ops'),
-  hudSize: document.getElementById('hud-size'),
-  hudAlgo: document.getElementById('hud-algo'),
   hudSorted: document.getElementById('hud-sorted'),
   hudPivot: document.getElementById('hud-pivot'),
   hudHighlight: document.getElementById('hud-highlight'),
   hudRange: document.getElementById('hud-range'),
   logList: document.getElementById('log-list'),
   canvasWrap: document.getElementById('canvas-wrap'),
+  raceNames: [0, 1].map((lane) => document.getElementById(`race-name-${lane}`)),
+  raceSteps: [0, 1].map((lane) => document.getElementById(`race-steps-${lane}`)),
+  raceColumns: [0, 1].map((lane) => document.getElementById(`race-col-${lane}`)),
+  raceRows: document.getElementById('race-rows'),
+  raceResult: document.getElementById('race-result'),
   staticText: {
-    taglineLab: document.getElementById('tagline-lab'),
-    taglineStack: document.getElementById('tagline-stack'),
-    taglineCore: document.getElementById('tagline-core'),
-    modeLabel: document.getElementById('mode-label'),
-    progressTextLabel: document.getElementById('progress-text-label'),
+    ctrlRivalLabel: document.getElementById('ctrl-rival-label'),
+    raceTitle: document.getElementById('race-title'),
+    raceRules: document.getElementById('race-rules'),
+    tagline: document.getElementById('tagline'),
+    cmpLabel: document.getElementById('cmp-label'),
+    swpLabel: document.getElementById('swp-label'),
+    readLabel: document.getElementById('read-label'),
+    writeLabel: document.getElementById('write-label'),
     timeLabel: document.getElementById('time-label'),
     infoTimeLabel: document.getElementById('info-time-label'),
     infoSpaceLabel: document.getElementById('info-space-label'),
     infoStableLabel: document.getElementById('info-stable-label'),
     infoBestLabel: document.getElementById('info-best-label'),
-    railRunLabel: document.getElementById('rail-run-label'),
-    railBarsLabel: document.getElementById('rail-bars-label'),
-    railModeLabel: document.getElementById('rail-mode-label'),
-    railLoadLabel: document.getElementById('rail-load-label'),
-    railSpeedLabel: document.getElementById('rail-speed-label'),
-    railOpsLabel: document.getElementById('rail-ops-label'),
-    phaseTitle: document.getElementById('phase-title'),
-    actionTitle: document.getElementById('action-title'),
     systemMonitorTitle: document.getElementById('system-monitor-title'),
-    hudSizeLabel: document.getElementById('hud-size-label'),
-    hudAlgoLabel: document.getElementById('hud-algo-label'),
     hudSortedLabel: document.getElementById('hud-sorted-label'),
     hudPivotLabel: document.getElementById('hud-pivot-label'),
     hudHighlightLabel: document.getElementById('hud-highlight-label'),
     hudRangeLabel: document.getElementById('hud-range-label'),
     legendTitle: document.getElementById('legend-title'),
-    legendSubtitle: document.getElementById('legend-subtitle'),
     legendIdle: document.getElementById('legend-idle'),
     legendCompare: document.getElementById('legend-compare'),
     legendSwap: document.getElementById('legend-swap'),
@@ -1305,19 +910,26 @@ const refs = {
 };
 
 const C = {
-  bg: '#020702',
-  grid: 'rgba(57,255,20,0.06)',
-  bar: '#123d12',
-  barTop: '#39ff14',
-  compare: '#ffb700',
-  swap: '#ff5757',
-  sorted: '#007a1c',
-  sortedTop: '#89ff76',
-  pivot: '#ff5cf0',
-  range: 'rgba(86,240,255,0.07)',
-  rangeStroke: 'rgba(86,240,255,0.18)',
-  text: 'rgba(220,255,220,0.92)',
+  bg: '#071013',
+  grid: 'rgba(147, 172, 171, 0.08)',
+  compare: '#ffffff',
+  swap: '#ff4f97',
+  pivot: '#b79bff',
+  sorted: '#c6f24e',
+  range: 'rgba(147, 172, 171, 0.14)',
+  text: '#c3d4d2',
 };
+
+// Same stops as --ramp in the stylesheet, from the lowest to the highest value.
+const RAMP = [[31, 138, 156], [47, 208, 181], [198, 242, 78], [255, 194, 75], [255, 122, 89]];
+
+function valueColor(ratio) {
+  const position = Math.min(1, Math.max(0, ratio)) * (RAMP.length - 1);
+  const index = Math.min(RAMP.length - 2, Math.floor(position));
+  const mix = position - index;
+  const channels = RAMP[index].map((from, i) => Math.round(from + (RAMP[index + 1][i] - from) * mix));
+  return `rgb(${channels.join(', ')})`;
+}
 
 const STOP_SIGNAL = Symbol('STOP_SIGNAL');
 let currentLocale = localStorage.getItem('sortvis-locale') || 'en';
@@ -1326,34 +938,26 @@ const I18N = {
   en: {
     states: { idle: 'IDLE', running: 'RUNNING', paused: 'PAUSED', halted: 'HALTED', completed: 'COMPLETE' },
     static: {
-      taglineLab: 'Retro Sorting Lab',
-      taglineStack: 'Pure HTML + CSS + JavaScript',
-      taglineCore: 'Step-by-Step Execution Core',
-      modeLabel: 'MODE',
-      progressTextLabel: 'PROGRESS',
-      timeLabel: 'TIME',
+      tagline: 'Watch 13 sorting algorithms, one step at a time',
+      ctrlRivalLabel: 'Race against',
+      raceTitle: 'RACE',
+      raceRules: 'Same data, one step each per turn. A step is a comparison, swap, read or write.',
+      cmpLabel: 'Comparisons',
+      swpLabel: 'Swaps',
+      readLabel: 'Reads',
+      writeLabel: 'Writes',
+      timeLabel: 'Time',
       infoTimeLabel: 'Time',
       infoSpaceLabel: 'Space',
       infoStableLabel: 'Stable',
       infoBestLabel: 'Best Case',
-      railRunLabel: 'Run',
-      railBarsLabel: 'Bars',
-      railModeLabel: 'Mode',
-      railLoadLabel: 'Load',
-      railSpeedLabel: 'Spd',
-      railOpsLabel: 'Ops',
-      phaseTitle: 'PHASE',
-      actionTitle: 'ACTION',
       systemMonitorTitle: 'System Monitor',
-      hudSizeLabel: 'Array Size',
-      hudAlgoLabel: 'Algorithm',
       hudSortedLabel: 'Sorted Slots',
       hudPivotLabel: 'Pivot / Focus',
       hudHighlightLabel: 'Highlighted',
       hudRangeLabel: 'Range Window',
       legendTitle: 'Legend / Controls',
-      legendSubtitle: 'CRT HUD',
-      legendIdle: 'Idle bars',
+      legendIdle: 'Color follows the value',
       legendCompare: 'Comparison highlight',
       legendSwap: 'Swap / write target',
       legendPivot: 'Pivot marker',
@@ -1371,8 +975,19 @@ const I18N = {
       footerNotePrimary: 'Expanded algorithm pack for portfolio-ready demos',
       footerNoteSecondary: 'Single-file app • zero build step • GitHub Pages friendly',
     },
+    race: {
+      nobody: 'Nobody',
+      steps: 'Steps',
+      complexity: 'Average case',
+      count: (n) => `${n} ${n === '1' ? 'step' : 'steps'}`,
+      winner: (n) => `Winner, ${n} steps`,
+      ready: 'Who gets there in fewer steps?',
+      leading: (first, steps, last, missing) => `${first} finished first, in ${steps} steps. ${last} still needs ${missing}.`,
+      won: (first, steps, last, total, ratio) => `${first} won in ${steps} steps. ${last} took ${total}${ratio ? ` (${ratio} times as many)` : ''}.`,
+      tie: (steps) => `It is a tie: both took ${steps} steps.`,
+    },
     buttons: { start: 'Start', running: 'Running', resume: 'Resume', pause: 'Pause', step: 'Step', halt: 'Halt', reset: 'Reset', replay: 'Same Data' },
-    common: { yes: 'YES', no: 'NO', none: 'none', fullArray: 'full array', bars: 'bars' },
+    common: { yes: 'YES', no: 'NO', none: 'none', fullArray: 'full array' },
     orders: {
       random: 'Random',
       nearly: 'Nearly Sorted',
@@ -1383,57 +998,60 @@ const I18N = {
     },
   },
   pt: {
-    states: { idle: 'PARADO', running: 'RODANDO', paused: 'PAUSADO', halted: 'INTERROMPIDO', completed: 'CONCLUIDO' },
+    states: { idle: 'PARADO', running: 'RODANDO', paused: 'PAUSADO', halted: 'INTERROMPIDO', completed: 'CONCLUÍDO' },
     static: {
-      taglineLab: 'Laboratorio Retro de Ordenacao',
-      taglineStack: 'HTML + CSS + JavaScript Puros',
-      taglineCore: 'Motor de Execucao Passo a Passo',
-      modeLabel: 'MODO',
-      progressTextLabel: 'PROGRESSO',
-      timeLabel: 'TEMPO',
+      tagline: 'Veja 13 algoritmos de ordenação, um passo de cada vez',
+      ctrlRivalLabel: 'Competir com',
+      raceTitle: 'CORRIDA',
+      raceRules: 'Mesmos dados, um passo de cada por vez. Um passo é uma comparação, troca, leitura ou escrita.',
+      cmpLabel: 'Comparações',
+      swpLabel: 'Trocas',
+      readLabel: 'Leituras',
+      writeLabel: 'Escritas',
+      timeLabel: 'Tempo',
       infoTimeLabel: 'Tempo',
-      infoSpaceLabel: 'Espaco',
-      infoStableLabel: 'Estavel',
+      infoSpaceLabel: 'Espaço',
+      infoStableLabel: 'Estável',
       infoBestLabel: 'Melhor Caso',
-      railRunLabel: 'Exec',
-      railBarsLabel: 'Barras',
-      railModeLabel: 'Modo',
-      railLoadLabel: 'Carga',
-      railSpeedLabel: 'Vel',
-      railOpsLabel: 'Ops',
-      phaseTitle: 'FASE',
-      actionTitle: 'ACAO',
       systemMonitorTitle: 'Monitor do Sistema',
-      hudSizeLabel: 'Tamanho do Vetor',
-      hudAlgoLabel: 'Algoritmo',
-      hudSortedLabel: 'Posicoes Ordenadas',
-      hudPivotLabel: 'Pivo / Foco',
+      hudSortedLabel: 'Posições Ordenadas',
+      hudPivotLabel: 'Pivô / Foco',
       hudHighlightLabel: 'Destaques',
       hudRangeLabel: 'Janela Ativa',
       legendTitle: 'Legenda / Controles',
-      legendSubtitle: 'HUD CRT',
-      legendIdle: 'Barras inativas',
-      legendCompare: 'Comparacao ativa',
+      legendIdle: 'A cor segue o valor',
+      legendCompare: 'Comparação ativa',
       legendSwap: 'Troca / escrita',
-      legendPivot: 'Marcador de pivo',
-      legendSorted: 'Posicao travada',
+      legendPivot: 'Marcador de pivô',
+      legendSorted: 'Posição travada',
       legendRange: 'Faixa ativa',
       hintSpace: 'iniciar ou pausar',
-      hintStep: 'avanco unico',
-      hintHalt: 'interromper execucao',
+      hintStep: 'avanço único',
+      hintHalt: 'interromper execução',
       hintReset: 'resetar conjunto',
       hintReplay: 'restaurar mesmos dados',
       ctrlAlgoLabel: 'Algoritmo',
       ctrlElementsLabel: 'Elementos',
       ctrlSpeedLabel: 'Velocidade',
       ctrlDatasetLabel: 'Conjunto',
-      footerNotePrimary: 'Pacote ampliado de algoritmos para demos de portfolio',
-      footerNoteSecondary: 'App de arquivo unico • sem build • pronto para GitHub Pages',
+      footerNotePrimary: 'Pacote ampliado de algoritmos para demos de portfólio',
+      footerNoteSecondary: 'App de arquivo único • sem build • pronto para GitHub Pages',
+    },
+    race: {
+      nobody: 'Ninguém',
+      steps: 'Passos',
+      complexity: 'Caso médio',
+      count: (n) => `${n} ${n === '1' ? 'passo' : 'passos'}`,
+      winner: (n) => `Venceu, ${n} passos`,
+      ready: 'Quem chega ao fim com menos passos?',
+      leading: (first, steps, last, missing) => `${first} terminou primeiro, com ${steps} passos. ${last} ainda precisa de ${missing}.`,
+      won: (first, steps, last, total, ratio) => `${first} venceu com ${steps} passos. ${last} precisou de ${total}${ratio ? ` (${ratio} vezes esse total)` : ''}.`,
+      tie: (steps) => `Empate: os dois precisaram de ${steps} passos.`,
     },
     buttons: { start: 'Iniciar', running: 'Rodando', resume: 'Continuar', pause: 'Pausar', step: 'Passo', halt: 'Parar', reset: 'Resetar', replay: 'Mesmos Dados' },
-    common: { yes: 'SIM', no: 'NAO', none: 'nenhum', fullArray: 'vetor inteiro', bars: 'barras' },
+    common: { yes: 'SIM', no: 'NÃO', none: 'nenhum', fullArray: 'vetor inteiro' },
     orders: {
-      random: 'Aleatorio',
+      random: 'Aleatório',
       nearly: 'Quase Ordenado',
       reversed: 'Invertido',
       'few-unique': 'Poucos Valores',
@@ -1579,8 +1197,8 @@ const ALGO_INFO = {
 const ALGO_LOCALIZATION = {
   bubble: {
     pt: {
-      name: 'ORDENACAO BOLHA',
-      label: 'Ordenacao Bolha',
+      name: 'ORDENAÇÃO BOLHA',
+      label: 'Ordenação Bolha',
       family: 'Troca',
       stable: 'SIM',
       desc: 'Varre pares adjacentes da esquerda para a direita e empurra o maior valor para o final a cada passada.',
@@ -1592,23 +1210,23 @@ const ALGO_LOCALIZATION = {
       label: 'Coqueteleira',
       family: 'Troca',
       stable: 'SIM',
-      desc: 'Uma variacao bidirecional da bolha que anda para frente e para tras para posicionar pequenos e grandes valores mais cedo.',
+      desc: 'Uma variação bidirecional da bolha que anda para frente e para trás para posicionar pequenos e grandes valores mais cedo.',
     },
   },
   selection: {
     pt: {
-      name: 'ORDENACAO SELECAO',
-      label: 'Ordenacao Selecao',
-      family: 'Selecao',
-      stable: 'NAO',
-      desc: 'Seleciona o menor elemento da regiao nao ordenada e o coloca diretamente na proxima posicao fixa.',
+      name: 'ORDENAÇÃO SELEÇÃO',
+      label: 'Ordenação Seleção',
+      family: 'Seleção',
+      stable: 'NÃO',
+      desc: 'Seleciona o menor elemento da região não ordenada e o coloca diretamente na próxima posição fixa.',
     },
   },
   insertion: {
     pt: {
-      name: 'ORDENACAO INSERCAO',
-      label: 'Ordenacao Insercao',
-      family: 'Insercao',
+      name: 'ORDENAÇÃO INSERÇÃO',
+      label: 'Ordenação Inserção',
+      family: 'Inserção',
       stable: 'SIM',
       desc: 'Expande um prefixo ordenado e insere cada novo elemento deslocando valores maiores uma casa para a direita.',
     },
@@ -1619,7 +1237,7 @@ const ALGO_LOCALIZATION = {
       label: 'Gnome Sort',
       family: 'Troca',
       stable: 'SIM',
-      desc: 'Age como a insercao sem buffer temporario: se vizinhos estao fora de ordem, recua um passo e troca.',
+      desc: 'Age como a inserção sem buffer temporário: se vizinhos estão fora de ordem, recua um passo e troca.',
     },
   },
   comb: {
@@ -1627,15 +1245,15 @@ const ALGO_LOCALIZATION = {
       name: 'COMB SORT',
       label: 'Comb Sort',
       family: 'Troca com Gap',
-      stable: 'NAO',
-      desc: 'Elimina tartarugas comparando elementos distantes e reduzindo o gap ate chegar perto do comportamento da bolha.',
+      stable: 'NÃO',
+      desc: 'Elimina tartarugas comparando elementos distantes e reduzindo o gap até chegar perto do comportamento da bolha.',
     },
   },
   merge: {
     pt: {
       name: 'MERGE SORT',
       label: 'Merge Sort',
-      family: 'Divisao e Conquista',
+      family: 'Divisão e Conquista',
       stable: 'SIM',
       desc: 'Divide o vetor recursivamente, ordena as metades e mescla tudo de volta em uma faixa globalmente ordenada.',
     },
@@ -1644,9 +1262,9 @@ const ALGO_LOCALIZATION = {
     pt: {
       name: 'QUICK SORT',
       label: 'Quick Sort',
-      family: 'Divisao e Conquista',
-      stable: 'NAO',
-      desc: 'Particiona os valores ao redor de um pivo e recursa nas regioes resultantes ate travar cada pivo.',
+      family: 'Divisão e Conquista',
+      stable: 'NÃO',
+      desc: 'Particiona os valores ao redor de um pivô e recursa nas regiões resultantes até travar cada pivô.',
     },
   },
   heap: {
@@ -1654,7 +1272,7 @@ const ALGO_LOCALIZATION = {
       name: 'HEAP SORT',
       label: 'Heap Sort',
       family: 'Heap',
-      stable: 'NAO',
+      stable: 'NÃO',
       desc: 'Monta um max-heap e extrai repetidamente o maior elemento para preencher o sufixo final ordenado.',
     },
   },
@@ -1662,36 +1280,36 @@ const ALGO_LOCALIZATION = {
     pt: {
       name: 'SHELL SORT',
       label: 'Shell Sort',
-      family: 'Insercao com Gap',
-      stable: 'NAO',
-      desc: 'Aplica passadas de insercao com gaps decrescentes para remover inversoes distantes antes do passo final.',
+      family: 'Inserção com Gap',
+      stable: 'NÃO',
+      desc: 'Aplica passadas de inserção com gaps decrescentes para remover inversões distantes antes do passo final.',
     },
   },
   'odd-even': {
     pt: {
       name: 'ODD-EVEN SORT',
       label: 'Odd-Even Sort',
-      family: 'Troca Paralelizavel',
+      family: 'Troca Paralelizável',
       stable: 'SIM',
-      desc: 'Alterna comparacoes entre pares impares e pares pares ate fechar um ciclo completo sem trocas.',
+      desc: 'Alterna comparações entre pares ímpares e pares pares até fechar um ciclo completo sem trocas.',
     },
   },
   counting: {
     pt: {
       name: 'COUNTING SORT',
       label: 'Counting Sort',
-      family: 'Distribuicao',
+      family: 'Distribuição',
       stable: 'SIM',
-      desc: 'Conta a frequencia de cada valor, calcula posicoes e escreve uma saida estavel de volta no vetor.',
+      desc: 'Conta a frequência de cada valor, calcula posições e escreve uma saída estável de volta no vetor.',
     },
   },
   radix: {
     pt: {
       name: 'RADIX SORT LSD',
       label: 'Radix Sort (LSD)',
-      family: 'Distribuicao',
+      family: 'Distribuição',
       stable: 'SIM',
-      desc: 'Processa um digito por vez, do menos significativo ao mais significativo, usando passadas estaveis de contagem.',
+      desc: 'Processa um dígito por vez, do menos significativo ao mais significativo, usando passadas estáveis de contagem.',
     },
   },
 };
@@ -1720,6 +1338,9 @@ let clockStartedAt = 0;
 let clockTimer = null;
 let flowResolver = null;
 let logs = [];
+let recorder = null;
+let lanes = null;
+let lastAlgo = refs.algoSelect.value;
 let dpr = Math.max(1, window.devicePixelRatio || 1);
 
 function pad2(value) {
@@ -1744,16 +1365,16 @@ function localizePhrase(message) {
   const exact = {
     'DATASET READY': 'CONJUNTO PRONTO',
     'SYSTEM BOOT COMPLETE': 'SISTEMA INICIALIZADO',
-    'EXECUTING SORT': 'EXECUTANDO ORDENACAO',
+    'EXECUTING SORT': 'EXECUTANDO ORDENAÇÃO',
     'STEP MODE ARMED': 'MODO PASSO ARMADO',
-    'SORT COMPLETE': 'ORDENACAO CONCLUIDA',
-    'EXECUTION HALTED': 'EXECUCAO INTERROMPIDA',
-    'RUN ABORTED BY USER': 'EXECUCAO INTERROMPIDA PELO USUARIO',
+    'SORT COMPLETE': 'ORDENAÇÃO CONCLUÍDA',
+    'EXECUTION HALTED': 'EXECUÇÃO INTERROMPIDA',
+    'RUN ABORTED BY USER': 'EXECUÇÃO INTERROMPIDA PELO USUÁRIO',
     RESUMING: 'RETOMANDO',
     PAUSED: 'PAUSADO',
     'WAITING FOR RESUME OR STEP': 'AGUARDANDO CONTINUAR OU PASSO',
     STEP: 'PASSO',
-    'ADVANCE ONE OPERATION': 'AVANCAR UMA OPERACAO',
+    'ADVANCE ONE OPERATION': 'AVANÇAR UMA OPERAÇÃO',
     HALTING: 'INTERROMPENDO',
     'STOP SIGNAL SENT': 'SINAL DE PARADA ENVIADO',
     'ALGORITHM UPDATED': 'ALGORITMO ATUALIZADO',
@@ -1762,11 +1383,11 @@ function localizePhrase(message) {
     'COCKTAIL FORWARD': 'IDA COQUETELEIRA',
     'SHAKER SWAP': 'TROCA COQUETELEIRA',
     'COCKTAIL BACKWARD': 'VOLTA COQUETELEIRA',
-    'SELECTION SCAN': 'VARREDURA SELECAO',
-    'PLACE MINIMUM': 'POSICIONAR MINIMO',
-    'MINIMUM ALREADY LOCKED': 'MINIMO JA TRAVADO',
+    'SELECTION SCAN': 'VARREDURA SELEÇÃO',
+    'PLACE MINIMUM': 'POSICIONAR MÍNIMO',
+    'MINIMUM ALREADY LOCKED': 'MÍNIMO JÁ TRAVADO',
     'PICK KEY': 'SELECIONAR CHAVE',
-    'INSERTION CHECK': 'CHECAR INSERCAO',
+    'INSERTION CHECK': 'CHECAR INSERÇÃO',
     'SHIFT RIGHT': 'DESLOCAR DIREITA',
     'INSERT KEY': 'INSERIR CHAVE',
     'GNOME CHECK': 'CHECAR GNOME',
@@ -1776,20 +1397,20 @@ function localizePhrase(message) {
     'MERGE RIGHT': 'MERGE DIREITA',
     'FLUSH LEFT': 'DESCARREGAR ESQUERDA',
     'FLUSH RIGHT': 'DESCARREGAR DIREITA',
-    'PARTITION SCAN': 'VARREDURA PARTICAO',
-    'PARTITION SWAP': 'TROCA PARTICAO',
-    'LOCK PIVOT': 'TRAVAR PIVO',
-    'EXTRACT MAX': 'EXTRAIR MAXIMO',
+    'PARTITION SCAN': 'VARREDURA PARTIÇÃO',
+    'PARTITION SWAP': 'TROCA PARTIÇÃO',
+    'LOCK PIVOT': 'TRAVAR PIVÔ',
+    'EXTRACT MAX': 'EXTRAIR MÁXIMO',
     'HEAP LEFT': 'HEAP ESQUERDA',
     'HEAP RIGHT': 'HEAP DIREITA',
     'HEAPIFY SWAP': 'TROCA HEAPIFY',
     'COMB SWAP': 'TROCA COMB',
-    'ODD PASS': 'PASSO IMPAR',
+    'ODD PASS': 'PASSO ÍMPAR',
     'EVEN PASS': 'PASSO PAR',
-    'ODD-EVEN SWAP': 'TROCA IMPAR-PAR',
-    'COUNT FREQUENCIES': 'CONTAR FREQUENCIAS',
-    'BUILD OUTPUT': 'MONTAR SAIDA',
-    'WRITE OUTPUT': 'ESCREVER SAIDA',
+    'ODD-EVEN SWAP': 'TROCA ÍMPAR-PAR',
+    'COUNT FREQUENCIES': 'CONTAR FREQUÊNCIAS',
+    'BUILD OUTPUT': 'MONTAR SAÍDA',
+    'WRITE OUTPUT': 'ESCREVER SAÍDA',
   }[message];
 
   if (exact) return exact;
@@ -1802,13 +1423,13 @@ function localizePhrase(message) {
     [/^GAP (\d+) PICKUP$/, (_, gap) => `CAPTURA GAP ${gap}`],
     [/^GAP (\d+) CHECK$/, (_, gap) => `CHECAGEM GAP ${gap}`],
     [/^GAP (\d+) SHIFT$/, (_, gap) => `DESLOCAMENTO GAP ${gap}`],
-    [/^GAP (\d+) INSERT$/, (_, gap) => `INSERCAO GAP ${gap}`],
-    [/^COUNT DIGIT x(.+)$/, (_, exp) => `CONTAR DIGITO x${exp}`],
-    [/^BUCKET DIGIT x(.+)$/, (_, exp) => `AGRUPAR DIGITO x${exp}`],
-    [/^WRITE DIGIT x(.+)$/, (_, exp) => `ESCREVER DIGITO x${exp}`],
+    [/^GAP (\d+) INSERT$/, (_, gap) => `INSERÇÃO GAP ${gap}`],
+    [/^COUNT DIGIT x(.+)$/, (_, exp) => `CONTAR DÍGITO x${exp}`],
+    [/^BUCKET DIGIT x(.+)$/, (_, exp) => `AGRUPAR DÍGITO x${exp}`],
+    [/^WRITE DIGIT x(.+)$/, (_, exp) => `ESCREVER DÍGITO x${exp}`],
     [/^COUNT VALUE (.+)$/, (_, value) => `CONTAR VALOR ${value}`],
-    [/^READ (.+) -> DIGIT (\d)$/, (_, value, digit) => `LER ${value} -> DIGITO ${digit}`],
-    [/^PLACE (.+) INTO SLOT (\d+)$/, (_, value, slot) => `POSICIONAR ${value} NA POSICAO ${slot}`],
+    [/^READ (.+) -> DIGIT (\d)$/, (_, value, digit) => `LER ${value} -> DÍGITO ${digit}`],
+    [/^PLACE (.+) INTO SLOT (\d+)$/, (_, value, slot) => `POSICIONAR ${value} NA POSIÇÃO ${slot}`],
   ];
 
   for (const [pattern, formatter] of dynamic) {
@@ -1830,21 +1451,21 @@ function localizeLogMessage(message) {
     [/^Shell gap (\d+)$/, (_, gap) => `Gap shell ${gap}`],
     [/^Odd-even cycle (\d+)$/, (_, cycle) => `Ciclo odd-even ${cycle}`],
     [/^Counting range (.+)$/, (_, range) => `Faixa counting ${range}`],
-    [/^Radix digit (.+)$/, (_, exp) => `Digito radix ${exp}`],
+    [/^Radix digit (.+)$/, (_, exp) => `Dígito radix ${exp}`],
     [/^(.+) engaged$/, (_, value) => `${value} iniciado`],
-    [/^(.+) completed$/, (_, value) => `${value} concluido`],
+    [/^(.+) completed$/, (_, value) => `${value} concluído`],
   ];
 
   const exact = {
     'System boot complete': 'Sistema inicializado',
     'Expanded algorithm pack loaded': 'Pacote ampliado de algoritmos carregado',
     'Dataset ready': 'Conjunto pronto',
-    'Execution halted': 'Execucao interrompida',
-    'Execution resumed': 'Execucao retomada',
-    'Execution paused': 'Execucao pausada',
+    'Execution halted': 'Execução interrompida',
+    'Execution resumed': 'Execução retomada',
+    'Execution paused': 'Execução pausada',
     'Single-step mode started': 'Modo passo iniciado',
-    'Single-step advance': 'Avanco unico',
-    'Reset completed': 'Reset concluido',
+    'Single-step advance': 'Avanço único',
+    'Reset completed': 'Reset concluído',
     'Same dataset restored': 'Mesmo conjunto restaurado',
   }[message];
 
@@ -1870,6 +1491,9 @@ function updateStaticText() {
   refs.algoSelect.querySelectorAll('option').forEach((option) => {
     option.textContent = getLocalizedAlgoInfo(option.value).label;
   });
+  refs.rivalSelect.querySelectorAll('option').forEach((option) => {
+    option.textContent = option.value ? getLocalizedAlgoInfo(option.value).label : t('race.nobody');
+  });
 
   refs.langButtons.forEach((button) => {
     button.classList.toggle('is-active', button.dataset.locale === currentLocale);
@@ -1893,6 +1517,7 @@ function setLocale(locale) {
 }
 
 function pushLog(message) {
+  if (recorder) return;
   const stamp = new Date().toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
@@ -1915,6 +1540,7 @@ function renderLogs() {
 
 function setRunState(nextState) {
   runState = nextState;
+  document.body.dataset.state = nextState;
   refs.runState.textContent = t(`states.${nextState}`);
 }
 
@@ -1959,19 +1585,16 @@ function rangeText() {
 function currentProgress() {
   if (!arr.length) return 0;
   if (runState === 'completed') return 100;
+  if (isRace()) return lanes ? Math.floor(Math.min(...lanes.map((lane) => lane.step / lane.frames.length)) * 100) : 0;
   return Math.round((sortedSet.size / arr.length) * 100);
 }
 
 function updateHUD() {
   const elapsed = clockTimer ? performance.now() - clockStartedAt : elapsedMs;
-  const algoKey = refs.algoSelect.value;
-  const algo = getLocalizedAlgoInfo(algoKey);
-  const datasetText = refs.orderSelect.selectedOptions[0].textContent.toUpperCase();
   const progressText = `${currentProgress()}%`;
-  const totalOps = comparisons + swaps + writes;
 
-  refs.datasetLabel.textContent = datasetText;
   refs.progressLabel.textContent = progressText;
+  refs.progressBar.style.width = progressText;
   refs.cmpCount.textContent = comparisons.toLocaleString();
   refs.swpCount.textContent = swaps.toLocaleString();
   refs.readCount.textContent = reads.toLocaleString();
@@ -1980,20 +1603,12 @@ function updateHUD() {
   refs.phaseLabel.textContent = phaseMessage;
   refs.actionLabel.textContent = actionMessage;
   refs.speedLabel.textContent = pad2(refs.speedRange.value);
-  refs.speedReadout.textContent = currentLocale === 'pt' ? `VEL ${pad2(refs.speedRange.value)}` : `SPD ${pad2(refs.speedRange.value)}`;
   refs.sizeLabel.textContent = String(N);
-  refs.railState.textContent = t(`states.${runState}`);
-  refs.railSize.textContent = String(N);
-  refs.railMode.textContent = datasetText.replace(/\s+/g, ' ').slice(0, 8);
-  refs.railProgress.textContent = progressText;
-  refs.railSpeed.textContent = pad2(refs.speedRange.value);
-  refs.railOps.textContent = totalOps.toLocaleString();
-  refs.hudSize.textContent = `${N} ${t('common.bars')}`;
-  refs.hudAlgo.textContent = algo.label;
   refs.hudSorted.textContent = `${sortedSet.size} / ${arr.length || 0}`;
-  refs.hudPivot.textContent = pivotIdx >= 0 ? `${currentLocale === 'pt' ? 'indice' : 'index'} ${pivotIdx}` : t('common.none');
+  refs.hudPivot.textContent = pivotIdx >= 0 ? `${currentLocale === 'pt' ? 'índice' : 'index'} ${pivotIdx}` : t('common.none');
   refs.hudHighlight.textContent = highlightText(new Set([...highlight, ...swapSet]));
   refs.hudRange.textContent = rangeText();
+  if (isRace()) updateRaceHUD();
 }
 
 function updateAlgoInfo() {
@@ -2025,6 +1640,7 @@ function updateButtons() {
 
 function lockControls(locked) {
   refs.algoSelect.disabled = locked;
+  refs.rivalSelect.disabled = locked;
   refs.orderSelect.disabled = locked;
   refs.sizeRange.disabled = locked;
 }
@@ -2039,6 +1655,7 @@ function resetCounters() {
   sortedSet = new Set();
   pivotIdx = -1;
   activeRange = null;
+  lanes = null;
 }
 
 function shuffleArray(source) {
@@ -2117,99 +1734,78 @@ function resizeCanvas() {
 }
 
 function drawGrid(width, height) {
-  ctx.save();
-  ctx.strokeStyle = C.grid;
-  ctx.lineWidth = 1;
-
-  for (let y = height - 24; y >= 24; y -= 36) {
-    ctx.beginPath();
-    ctx.moveTo(0, y + 0.5);
-    ctx.lineTo(width, y + 0.5);
-    ctx.stroke();
+  ctx.fillStyle = C.grid;
+  for (let line = 1; line < 5; line += 1) {
+    ctx.fillRect(0, Math.round((height / 5) * line), width, 1);
   }
-
-  const divisions = Math.max(6, Math.floor(width / 120));
-  for (let i = 1; i < divisions; i += 1) {
-    const x = (width / divisions) * i;
-    ctx.beginPath();
-    ctx.moveTo(x + 0.5, 0);
-    ctx.lineTo(x + 0.5, height);
-    ctx.stroke();
-  }
-
-  ctx.restore();
 }
 
 function draw() {
   const width = canvas.width / dpr;
   const height = canvas.height / dpr;
-  ctx.clearRect(0, 0, width, height);
-
   ctx.fillStyle = C.bg;
   ctx.fillRect(0, 0, width, height);
   drawGrid(width, height);
 
   if (!arr.length) return;
 
-  const maxValue = Math.max(...arr);
-  const barWidth = width / arr.length;
-  const pad = Math.max(1, barWidth * 0.14);
-
-  if (activeRange) {
-    const rangeX = activeRange.start * barWidth;
-    const rangeW = (activeRange.end - activeRange.start + 1) * barWidth;
-    ctx.fillStyle = C.range;
-    ctx.fillRect(rangeX, 0, rangeW, height);
-    ctx.strokeStyle = C.rangeStroke;
-    ctx.strokeRect(rangeX + 0.5, 0.5, Math.max(0, rangeW - 1), height - 1);
+  if (!isRace()) {
+    drawBars({ arr, highlight, swapSet, sortedSet, pivotIdx, activeRange }, 0, width, 56, height - 18);
+    return;
   }
 
-  for (let i = 0; i < arr.length; i += 1) {
-    const x = i * barWidth;
-    const normalized = maxValue === 0 ? 0 : arr[i] / maxValue;
-    const barHeight = Math.max(3, normalized * (height - 36));
-    const y = height - barHeight - 8;
-
-    let fillColor = C.bar;
-    let topColor = C.barTop;
-
-    if (sortedSet.has(i)) {
-      fillColor = C.sorted;
-      topColor = C.sortedTop;
+  const views = lanes ?? [idleView(), idleView()];
+  const stacked = width < 620;
+  views.forEach((view, index) => {
+    if (stacked) {
+      const laneHeight = (height - 46) / 2;
+      const laneTop = 46 + laneHeight * index;
+      drawBars(view, 0, width, laneTop + 40, laneTop + laneHeight - 14);
+    } else {
+      drawBars(view, (width / 2) * index, width / 2, 114, height - 18);
     }
-    if (i === pivotIdx) {
-      fillColor = '#4b0d4f';
-      topColor = C.pivot;
-    }
-    if (highlight.has(i)) {
-      fillColor = '#544000';
-      topColor = C.compare;
-    }
-    if (swapSet.has(i)) {
-      fillColor = '#4d0f0f';
-      topColor = C.swap;
+  });
+}
+
+function drawBars(view, left, width, top, base) {
+  const side = 16;
+  const maxValue = Math.max(...view.arr);
+  const step = (width - side * 2) / view.arr.length;
+  const barWidth = Math.max(1, step - Math.min(4, step * 0.22));
+  const radius = Math.min(4, barWidth / 3);
+  const range = view.activeRange;
+
+  if (range && (range.start > 0 || range.end < view.arr.length - 1)) {
+    ctx.fillStyle = C.range;
+    ctx.fillRect(left + side + range.start * step, top - 12, (range.end - range.start + 1) * step, base - top + 12);
+  }
+
+  for (let i = 0; i < view.arr.length; i += 1) {
+    const x = left + side + i * step;
+    const ratio = view.arr[i] / maxValue;
+    const barHeight = Math.max(3, ratio * (base - top));
+    const y = base - barHeight;
+
+    let color = valueColor(ratio);
+    if (i === view.pivotIdx) color = C.pivot;
+    if (view.highlight.has(i)) color = C.compare;
+    if (view.swapSet.has(i)) color = C.swap;
+
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x, y, barWidth, barHeight, [radius, radius, 0, 0]);
+    ctx.fill();
+
+    if (view.sortedSet.has(i)) {
+      ctx.fillStyle = C.sorted;
+      ctx.fillRect(x, base + 5, barWidth, 4);
     }
 
-    ctx.fillStyle = fillColor;
-    ctx.fillRect(x + pad, y + 3, barWidth - pad * 2, barHeight - 3);
-
-    ctx.fillStyle = topColor;
-    ctx.fillRect(x + pad, y, barWidth - pad * 2, 3);
-
-    if (highlight.has(i) || swapSet.has(i) || i === pivotIdx) {
-      ctx.save();
-      ctx.shadowColor = topColor;
-      ctx.shadowBlur = 10;
-      ctx.fillStyle = topColor;
-      ctx.fillRect(x + pad, y, barWidth - pad * 2, 3);
-      ctx.restore();
-    }
-
-    if (arr.length <= 28 && barWidth > 18) {
+    if (step > 22) {
       ctx.fillStyle = C.text;
-      ctx.font = '11px "Share Tech Mono", monospace';
+      ctx.font = '500 12px "IBM Plex Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(String(arr[i]), x + barWidth / 2, Math.max(16, y - 6));
+      ctx.fillText(String(view.arr[i]), x + barWidth / 2, y - 7);
     }
   }
 }
@@ -2226,6 +1822,7 @@ function sleep(ms) {
 }
 
 async function waitForFlowControl() {
+  if (recorder) return;
   if (stopFlag) throw STOP_SIGNAL;
 
   if (!paused) {
@@ -2250,6 +1847,10 @@ async function waitForFlowControl() {
 }
 
 async function renderStep(multiplier = 1) {
+  if (recorder) {
+    recordFrame();
+    return;
+  }
   draw();
   updateHUD();
   await sleep(getDelay(multiplier));
@@ -2302,7 +1903,7 @@ async function vSwap(i, j, note) {
   swapSet = new Set([i, j]);
   phaseMessage = localizePhrase(note);
   actionMessage = i === j
-    ? (currentLocale === 'pt' ? `MANTER INDICE ${i}` : `KEEP INDEX ${i}`)
+    ? (currentLocale === 'pt' ? `MANTER ÍNDICE ${i}` : `KEEP INDEX ${i}`)
     : (currentLocale === 'pt' ? `TROCAR A[${i}] COM A[${j}]` : `SWAP A[${i}] WITH A[${j}]`);
   [arr[i], arr[j]] = [arr[j], arr[i]];
   await renderStep();
@@ -2799,6 +2400,191 @@ const ALGOS = {
   radix: radixSort,
 };
 
+function isRace() {
+  return refs.rivalSelect.value !== '';
+}
+
+function raceKeys() {
+  return [refs.algoSelect.value, refs.rivalSelect.value];
+}
+
+function runName(field) {
+  const keys = isRace() ? raceKeys() : [refs.algoSelect.value];
+  return keys.map((key) => getLocalizedAlgoInfo(key)[field]).join(' VS ');
+}
+
+function idleView() {
+  return {
+    arr: [...arr],
+    highlight: new Set(),
+    swapSet: new Set(),
+    sortedSet: new Set(),
+    pivotIdx: -1,
+    activeRange: null,
+    step: 0,
+    comparisons: 0,
+    swaps: 0,
+    reads: 0,
+    writes: 0,
+  };
+}
+
+// The algorithms share one set of globals, so two of them cannot run at once.
+// A race records each one on the same data and then plays both recordings.
+function recordFrame() {
+  const frame = {
+    changes: [...swapSet].map((index) => [index, arr[index]]),
+    highlight,
+    swapSet,
+    pivotIdx,
+    activeRange,
+    comparisons,
+    swaps,
+    reads,
+    writes,
+  };
+  if (sortedSet !== recorder.sortedSet || sortedSet.size !== recorder.sortedSize) {
+    recorder.sortedSet = sortedSet;
+    recorder.sortedSize = sortedSet.size;
+    frame.sortedSet = new Set(sortedSet);
+  }
+  recorder.frames.push(frame);
+}
+
+async function recordLane(key) {
+  arr = [...initialArr];
+  resetCounters();
+  const lane = { ...idleView(), key, frames: [] };
+  recorder = { frames: lane.frames, sortedSet: null, sortedSize: -1 };
+  try {
+    await ALGOS[key]();
+  } finally {
+    recorder = null;
+  }
+  return lane;
+}
+
+function advanceLane(lane) {
+  if (lane.step >= lane.frames.length) return;
+  const { changes, ...frame } = lane.frames[lane.step];
+  changes.forEach(([index, value]) => {
+    lane.arr[index] = value;
+  });
+  Object.assign(lane, frame);
+  lane.step += 1;
+  if (lane.step === lane.frames.length) {
+    clearLaneMarks(lane);
+    lane.sortedSet = new Set(lane.arr.keys());
+  }
+}
+
+function clearLaneMarks(lane) {
+  lane.highlight = new Set();
+  lane.swapSet = new Set();
+  lane.pivotIdx = -1;
+  lane.activeRange = null;
+}
+
+async function runRace() {
+  const recorded = [];
+  for (const key of raceKeys()) recorded.push(await recordLane(key));
+  arr = [...initialArr];
+  resetCounters();
+  lanes = recorded;
+
+  while (lanes.some((lane) => lane.step < lane.frames.length)) {
+    await waitForFlowControl();
+    lanes.forEach(advanceLane);
+    await renderStep();
+  }
+}
+
+function raceSentence() {
+  const text = I18N[currentLocale].race;
+  if (!lanes) return text.ready;
+  const [first, last] = [...lanes].sort((a, b) => a.frames.length - b.frames.length);
+  if (first.step < first.frames.length) return text.ready;
+
+  const label = (lane) => getLocalizedAlgoInfo(lane.key).label;
+  const steps = first.frames.length;
+  const total = last.frames.length;
+  if (last.step < total) {
+    return text.leading(label(first), formatNumber(steps), label(last), formatNumber(total - last.step));
+  }
+  if (steps === total) return text.tie(formatNumber(steps));
+  const ratio = Math.round((total / steps) * 10) / 10;
+  return text.won(label(first), formatNumber(steps), label(last), formatNumber(total), ratio > 1 ? formatNumber(ratio) : '');
+}
+
+function formatNumber(value) {
+  return value.toLocaleString(currentLocale === 'pt' ? 'pt-BR' : 'en-US');
+}
+
+function updateRaceHUD() {
+  const text = I18N[currentLocale].race;
+  const labels = I18N[currentLocale].static;
+  const views = lanes ?? [idleView(), idleView()];
+  const infos = raceKeys().map(getLocalizedAlgoInfo);
+  const finished = (view) => lanes !== null && view.step === view.frames.length;
+  const fewest = lanes ? Math.min(...lanes.map((lane) => lane.frames.length)) : 0;
+  const isTie = lanes !== null && lanes[0].frames.length === lanes[1].frames.length;
+
+  views.forEach((view, index) => {
+    const won = finished(view) && view.step === fewest && !isTie;
+    const steps = formatNumber(view.step);
+    refs.raceNames[index].textContent = infos[index].name;
+    refs.raceColumns[index].textContent = infos[index].label;
+    refs.raceSteps[index].textContent = won ? text.winner(steps) : text.count(steps);
+    refs.raceSteps[index].parentElement.classList.toggle('is-winner', won);
+  });
+
+  const rows = [
+    [text.steps, 'step'],
+    [labels.cmpLabel, 'comparisons'],
+    [labels.swpLabel, 'swaps'],
+    [labels.readLabel, 'reads'],
+    [labels.writeLabel, 'writes'],
+  ];
+  const done = views.every(finished);
+  refs.raceRows.replaceChildren(...rows.map(([label, field]) => {
+    const values = views.map((view) => view[field]);
+    const best = done && values[0] !== values[1] ? Math.min(...values) : null;
+    return raceRow(label, values.map((value) => [formatNumber(value), value === best]));
+  }), raceRow(text.complexity, infos.map((info) => [info.time.replace(' avg', ''), false])));
+
+  const sentence = raceSentence();
+  // The countdown changes on every step, so only the outcome is announced.
+  refs.raceResult.setAttribute('aria-live', lanes && !done ? 'off' : 'polite');
+  if (refs.raceResult.textContent !== sentence) refs.raceResult.textContent = sentence;
+}
+
+function raceRow(label, cells) {
+  const row = document.createElement('tr');
+  const head = document.createElement('th');
+  head.scope = 'row';
+  head.textContent = label;
+  row.append(head, ...cells.map(([value, isBest]) => {
+    const cell = document.createElement('td');
+    cell.textContent = value;
+    cell.classList.toggle('is-best', isBest);
+    return cell;
+  }));
+  return row;
+}
+
+// Any change of contestants starts over from the same data.
+function updateContestants() {
+  document.body.classList.toggle('is-race', isRace());
+  markRivalOptions();
+  loadInitialArray();
+}
+
+function markRivalOptions() {
+  refs.rivalSelect.querySelectorAll('option').forEach((option) => {
+    option.disabled = option.value === refs.algoSelect.value;
+  });
+}
+
 async function beginSort({ startPaused = false, stepBudget = 0 } = {}) {
   if (running) return;
 
@@ -2808,12 +2594,13 @@ async function beginSort({ startPaused = false, stepBudget = 0 } = {}) {
   manualStepRequests = stepBudget;
   resetCounters();
   resetClock();
+  if (isRace()) arr = [...initialArr];
 
   lockControls(true);
   setRunState(startPaused ? 'paused' : 'running');
   phaseMessage = localizePhrase(startPaused ? 'STEP MODE ARMED' : 'EXECUTING SORT');
-  actionMessage = localizePhrase(`ENGAGING ${getLocalizedAlgoInfo(refs.algoSelect.value).name}`);
-  pushLog(`${getLocalizedAlgoInfo(refs.algoSelect.value).label} engaged`);
+  actionMessage = localizePhrase(`ENGAGING ${runName('name')}`);
+  pushLog(`${runName('label')} engaged`);
 
   if (!startPaused) startClock();
   updateButtons();
@@ -2821,21 +2608,22 @@ async function beginSort({ startPaused = false, stepBudget = 0 } = {}) {
   draw();
 
   try {
-    await ALGOS[refs.algoSelect.value]();
+    await (isRace() ? runRace() : ALGOS[refs.algoSelect.value]());
     highlight = new Set();
     swapSet = new Set();
     pivotIdx = -1;
     setRunState('completed');
     phaseMessage = localizePhrase('SORT COMPLETE');
     actionMessage = currentLocale === 'pt'
-      ? `${getLocalizedAlgoInfo(refs.algoSelect.value).name} FINALIZADO`
-      : `${getLocalizedAlgoInfo(refs.algoSelect.value).name} FINISHED`;
-    pushLog(`${getLocalizedAlgoInfo(refs.algoSelect.value).label} completed`);
+      ? `${runName('name')} FINALIZADO`
+      : `${runName('name')} FINISHED`;
+    pushLog(`${runName('label')} completed`);
   } catch (error) {
     if (error !== STOP_SIGNAL) throw error;
     highlight = new Set();
     swapSet = new Set();
     pivotIdx = -1;
+    lanes?.forEach(clearLaneMarks);
     setRunState('halted');
     phaseMessage = localizePhrase('EXECUTION HALTED');
     actionMessage = localizePhrase('RUN ABORTED BY USER');
@@ -2858,7 +2646,7 @@ function runOrResume() {
     paused = false;
     setRunState('running');
     phaseMessage = localizePhrase('RESUMING');
-    actionMessage = localizePhrase(`RESUME ${getLocalizedAlgoInfo(refs.algoSelect.value).name}`);
+    actionMessage = localizePhrase(`RESUME ${runName('name')}`);
     pushLog('Execution resumed');
     startClock();
     releaseFlow();
@@ -2940,7 +2728,12 @@ refs.langButtons.forEach((button) => {
 });
 
 refs.algoSelect.addEventListener('change', () => {
+  // Picking the current rival swaps the two contestants.
+  if (refs.algoSelect.value === refs.rivalSelect.value) refs.rivalSelect.value = lastAlgo;
+  lastAlgo = refs.algoSelect.value;
   updateAlgoInfo();
+  if (isRace()) updateContestants();
+  else markRivalOptions();
   if (!running) {
     phaseMessage = localizePhrase('ALGORITHM UPDATED');
     actionMessage = localizePhrase(`READY FOR ${getLocalizedAlgoInfo(refs.algoSelect.value).name}`);
@@ -2949,6 +2742,8 @@ refs.algoSelect.addEventListener('change', () => {
     draw();
   }
 });
+
+refs.rivalSelect.addEventListener('change', updateContestants);
 
 refs.orderSelect.addEventListener('change', () => {
   if (!running) {
@@ -2969,7 +2764,7 @@ refs.sizeRange.addEventListener('input', () => {
 
 refs.speedRange.addEventListener('input', updateHUD);
 
-window.addEventListener('resize', resizeCanvas);
+new ResizeObserver(resizeCanvas).observe(refs.canvasWrap);
 
 window.addEventListener('keydown', (event) => {
   const tag = document.activeElement?.tagName;
@@ -3002,6 +2797,9 @@ window.addEventListener('keydown', (event) => {
   }
 });
 
+refs.rivalSelect.add(new Option('', ''));
+Object.keys(ALGO_INFO).forEach((key) => refs.rivalSelect.add(new Option('', key)));
+markRivalOptions();
 pushLog('System boot complete');
 pushLog('Expanded algorithm pack loaded');
 updateStaticText();
