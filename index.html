@@ -1763,6 +1763,7 @@ function localizePhrase(message) {
     'HEAP LEFT': 'HEAP ESQUERDA',
     'HEAP RIGHT': 'HEAP DIREITA',
     'HEAPIFY SWAP': 'TROCA HEAPIFY',
+    'COMB SWAP': 'TROCA COMB',
     'ODD PASS': 'PASSO IMPAR',
     'EVEN PASS': 'PASSO PAR',
     'ODD-EVEN SWAP': 'TROCA IMPAR-PAR',
@@ -1785,6 +1786,9 @@ function localizePhrase(message) {
     [/^COUNT DIGIT x(.+)$/, (_, exp) => `CONTAR DIGITO x${exp}`],
     [/^BUCKET DIGIT x(.+)$/, (_, exp) => `AGRUPAR DIGITO x${exp}`],
     [/^WRITE DIGIT x(.+)$/, (_, exp) => `ESCREVER DIGITO x${exp}`],
+    [/^COUNT VALUE (.+)$/, (_, value) => `CONTAR VALOR ${value}`],
+    [/^READ (.+) -> DIGIT (\d)$/, (_, value, digit) => `LER ${value} -> DIGITO ${digit}`],
+    [/^PLACE (.+) INTO SLOT (\d+)$/, (_, value, slot) => `POSICIONAR ${value} NA POSICAO ${slot}`],
   ];
 
   for (const [pattern, formatter] of dynamic) {
@@ -2660,8 +2664,8 @@ async function countingSort() {
     comparisons += 1;
     highlight = new Set([i]);
     swapSet = new Set();
-    phaseMessage = 'COUNT FREQUENCIES';
-    actionMessage = `COUNT VALUE ${value}`;
+    phaseMessage = localizePhrase('COUNT FREQUENCIES');
+    actionMessage = localizePhrase(`COUNT VALUE ${value}`);
     count[value - min] += 1;
     await renderStep(0.72);
   }
@@ -2681,8 +2685,8 @@ async function countingSort() {
     writes += 1;
     highlight = new Set([i]);
     swapSet = new Set([slot]);
-    phaseMessage = 'BUILD OUTPUT';
-    actionMessage = `PLACE ${value} INTO SLOT ${slot}`;
+    phaseMessage = localizePhrase('BUILD OUTPUT');
+    actionMessage = localizePhrase(`PLACE ${value} INTO SLOT ${slot}`);
     await renderStep(0.74);
     swapSet = new Set();
   }
@@ -2720,8 +2724,8 @@ async function countingByDigit(exp) {
     comparisons += 1;
     highlight = new Set([i]);
     swapSet = new Set();
-    phaseMessage = `COUNT DIGIT x${exp}`;
-    actionMessage = `READ ${value} -> DIGIT ${digit}`;
+    phaseMessage = localizePhrase(`COUNT DIGIT x${exp}`);
+    actionMessage = localizePhrase(`READ ${value} -> DIGIT ${digit}`);
     count[digit] += 1;
     await renderStep(0.66);
   }
@@ -2740,8 +2744,8 @@ async function countingByDigit(exp) {
     output[slot] = value;
     highlight = new Set([i]);
     swapSet = new Set([slot]);
-    phaseMessage = `BUCKET DIGIT x${exp}`;
-    actionMessage = `PLACE ${value} INTO SLOT ${slot}`;
+    phaseMessage = localizePhrase(`BUCKET DIGIT x${exp}`);
+    actionMessage = localizePhrase(`PLACE ${value} INTO SLOT ${slot}`);
     await renderStep(0.68);
     swapSet = new Set();
   }
